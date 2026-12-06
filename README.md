@@ -1,5 +1,7 @@
 # trip-companion
 
+**[Voir la démo →](https://gozegoze.github.io/trip-companion/example/)**
+
 Une méthode, et le code qui va avec, pour fabriquer une app compagnon de voyage taillée pour un séjour précis : agenda jour par jour, contexte de la région, adresses de quartier, cartes importables, et selon les cas vocabulaire local et sélection musicale.
 
 Le dépôt contient un skill réutilisable et un exemple complet, une semaine au Caire en famille, anonymisé.
