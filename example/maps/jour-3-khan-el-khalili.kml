@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>Samedi 19 · Khan el-Khalili</name>
+<Placemark><name>Khan el-Khalili</name><description>Les boutiques n'ouvrent qu'à 11 h. Arriver à 10 h pour la rue al-Muizz.</description><Point><coordinates>31.2622538,30.0477386,0</coordinates></Point></Placemark>
+<Placemark><name>Café Naguib Mahfouz</name><description>Climatisé et calme au milieu du souk. Le repli quand le bébé sature. Ouvre à 10 h. Note Google 4,2. 5 ش Sekat Al Badstan, خان الخليلى، El Gamaliya, Cairo Governorate 4331310, Egypt</description><Point><coordinates>31.2616185,30.0480626,0</coordinates></Point></Placemark>
+<Placemark><name>Parc Al-Azhar</name><description>9 h à 22 h. Le repli si les enfants saturent.</description><Point><coordinates>31.2655811,30.0414258,0</coordinates></Point></Placemark>
+</Document></kml>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>Lundi 21 · Vieux Caire et momies</name>
+<Placemark><name>Forteresse de Babylone</name><description>Enceinte romaine. Extérieur accessible en permanence.</description><Point><coordinates>31.2298809,30.0057502,0</coordinates></Point></Placemark>
+<Placemark><name>Église suspendue</name><description>9 h à 16 h. Nef posée sur la porte sud de la forteresse.</description><Point><coordinates>31.2301689,30.0052389,0</coordinates></Point></Placemark>
+<Placemark><name>Église Saint-Serge</name><description>9 h à 16 h. Crypte liée à la tradition de la Sainte Famille.</description><Point><coordinates>31.2306747,30.0062790,0</coordinates></Point></Placemark>
+<Placemark><name>Musée de la civilisation égyptienne</name><description>9 h à 17 h. Salle des momies royales en sous-sol, photos interdites.</description><Point><coordinates>31.2482393,30.0085929,0</coordinates></Point></Placemark>
+<Placemark><name>Old Cairo Restaurant</name><description>La meilleure adresse végétarienne de la semaine : koshari, soupe de lentilles, falafels. 7 h 20 à 18 h. Note Google 4,5. 20 Mari Gerges, Al Kafour, Old Cairo, Cairo Governorate 4244101, Egypt</description><Point><coordinates>31.2301830,30.0076990,0</coordinates></Point></Placemark>
+</Document></kml>

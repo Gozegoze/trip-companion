@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une semaine au Caire — exemple</title>
+<style>
+/* Plan : fond pierre clair, accent bleu Nil, or du soleil, terre cuite pour les repères. Lecture en colonne, une vue par jour. */
+:root {
+  --bg: #f4f0e8;
+  --card: #fffdf8;
+  --ink: #23201c;
+  --muted: #6b635a;
+  --nile: #0f5c63;
+  --gold: #e0a526;
+  --terre: #b9523a;
+  --line: #e2dacb;
+  --display: Georgia, "Times New Roman", serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); color-scheme: light; }
+body { font-family: var(--body); line-height: 1.6; font-size: 16px; }
+main { max-width: 860px; margin: 0 auto; padding: 0 18px 64px; }
+a { color: var(--nile); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Bandeau */
+.hero { position: relative; overflow: hidden; background: linear-gradient(180deg, #0c3f47 0%, #0f5c63 55%, #1d7a79 100%); color: #fffdf8; }
+.hero svg { display: block; width: 100%; height: auto; }
+.hero-text { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 22px 26px; }
+.eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #f6d27a; margin: 0 0 6px; }
+.hero h1 { font-family: var(--display); font-size: clamp(28px, 5vw, 46px); line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
+.hero p { margin: 0; max-width: 46ch; font-size: 15px; }
+
+/* Navigation par jour */
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 -18px 22px; padding: 10px 18px; display: flex; gap: 8px; overflow-x: auto; }
+nav.tabs a { flex: 0 0 auto; text-decoration: none; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+nav.tabs a[aria-current="page"] { background: var(--nile); color: #fffdf8; border-color: var(--nile); }
+
+h2 { font-family: var(--display); font-size: 28px; line-height: 1.2; margin: 26px 0 6px; text-wrap: balance; }
+h3 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--nile); margin: 26px 0 8px; }
+.lead { color: var(--muted); margin: 0 0 14px; }
+
+/* Vue d'ensemble : une carte par ligne de l'agenda */
+.agenda { display: grid; gap: 12px; }
+.row { display: grid; grid-template-columns: 74px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.date { border-right: 1px solid var(--line); padding-right: 10px; }
+.date b { display: block; font-family: var(--display); font-size: 26px; color: var(--nile); line-height: 1; }
+.date span { font-size: 13px; color: var(--muted); }
+.row h4 { margin: 0 0 4px; font-size: 17px; }
+.row p { margin: 0 0 6px; font-size: 15px; }
+.row a.go { font-size: 14px; font-weight: 600; }
+.row.travel { background: transparent; border-style: dashed; }
+
+.meet { margin-top: 22px; background: #fbf3dc; border: 1px solid #ecd9a0; border-radius: 14px; padding: 16px 18px; }
+.meet h3 { margin-top: 0; color: var(--terre); }
+.meet p { margin: 0 0 6px; }
+
+/* Vue d'une journée */
+.view[hidden] { display: none; }
+.day-head { border-left: 5px solid var(--gold); padding-left: 14px; margin-bottom: 4px; }
+.day-head p { margin: 0; color: var(--muted); }
+ul.points { margin: 0; padding-left: 20px; }
+ul.points li { margin: 0 0 6px; }
+.anecdote { background: var(--card); border-left: 4px solid var(--terre); padding: 12px 16px; border-radius: 10px; margin-top: 12px; }
+.anecdote p { margin: 0; }
+
+/* Contexte historique */
+.context { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px 16px; margin-top: 14px; }
+.context h3 { margin-top: 16px; }
+.context p { margin: 0 0 12px; max-width: 68ch; }
+.context p:last-child { margin: 0; }
+
+/* Quiz */
+.quiz { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 8px; }
+.q { margin: 0 0 16px; }
+.q p { margin: 0 0 8px; font-weight: 600; }
+.opts { display: grid; gap: 6px; }
+.opts button { text-align: left; font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.opts button:hover { border-color: var(--nile); }
+.opts button.ok { background: #e3f1e6; border-color: #7db78a; }
+.opts button.ko { background: #f8e4df; border-color: #d89a8b; }
+.feedback { font-size: 14px; color: var(--muted); min-height: 1.4em; margin: 6px 0 0; }
+
+/* Vocabulaire */
+.vocab { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2px 0; margin-top: 10px; }
+.vocab ol { margin: 0; padding: 0; list-style: none; }
+.vocab li { display: grid; grid-template-columns: 1.8rem 5.5rem 1fr 1.1fr 34px; gap: 12px; align-items: baseline; padding: 9px 16px; border-bottom: 1px solid var(--line); }
+.vocab li:last-child { border-bottom: 0; }
+.vocab .num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vocab .ar { font-size: 20px; direction: rtl; unicode-bidi: isolate; line-height: 1.5; }
+.vocab .tr { font-size: 14px; font-weight: 600; color: var(--nile); }
+.vocab .fr { font-size: 15px; }
+.vocab-note { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.say { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--nile); cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; align-self: center; }
+.say:hover { border-color: var(--nile); background: #eaf3f3; }
+.say.on { background: var(--nile); color: #fff; border-color: var(--nile); }
+.say svg { width: 15px; height: 15px; }
+.goal { background: #fbf3dc; border: 1px solid #ecd9a0; border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
+.goal p { margin: 0 0 6px; }
+.goal p:last-child { margin: 0; }
+
+/* Carte musicale du jour */
+.pick { display: block; background: linear-gradient(135deg, #0f5c63, #1d7a79); color: #fffdf8; border-radius: 14px; padding: 14px 18px; margin-top: 10px; text-decoration: none; border: 1px solid #0b4248; }
+.pick:hover { filter: brightness(1.08); }
+.pick .k { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #f6d27a; margin-bottom: 3px; }
+.pick .t { display: block; font-family: var(--display); font-size: 19px; line-height: 1.25; }
+.pick .d { display: block; font-size: 14px; opacity: .92; margin-top: 4px; }
+/* Banque de liens */
+.links { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2px 0; margin-top: 10px; }
+.links ol { margin: 0; padding: 0; list-style: none; }
+.links li { padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.links li:last-child { border-bottom: 0; }
+.links a { font-weight: 600; }
+.links .src { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 1px; white-space: nowrap; }
+.links .why { display: block; font-size: 14px; color: var(--muted); margin-top: 3px; }
+footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+@media (max-width: 560px) {
+  .vocab li { grid-template-columns: 1.8rem 1fr 34px; row-gap: 2px; }
+  .vocab .num { grid-area: 1 / 1; }
+  .vocab .ar { grid-area: 1 / 2; }
+  .vocab .tr { grid-area: 2 / 2; }
+  .vocab .fr { grid-area: 3 / 2; }
+  .vocab .say { grid-area: 1 / 3 / span 3 / 4; }
+}
+@media (max-width: 480px) {
+  .row { grid-template-columns: 1fr; }
+  .date { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 8px; }
+  .date b { display: inline; margin-right: 8px; }
+  .hero-text { position: static; padding: 18px; background: linear-gradient(180deg, #0c3f47, #0f5c63); }
+  .hero svg { height: 150px; object-fit: cover; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg viewBox="0 0 860 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#07262e"/>
+        <stop offset=".55" stop-color="#114e57"/>
+        <stop offset="1" stop-color="#2b7f79"/>
+      </linearGradient>
+      <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#061f26" stop-opacity=".93"/>
+        <stop offset=".45" stop-color="#061f26" stop-opacity=".55"/>
+        <stop offset=".78" stop-color="#061f26" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="above"><rect x="0" y="0" width="860" height="212"/></clipPath>
+    </defs>
+    <rect width="860" height="300" fill="url(#sky)"/>
+    <g clip-path="url(#above)">
+      <circle cx="648" cy="212" r="164" fill="#e0a526" opacity=".08"/>
+      <circle cx="648" cy="212" r="130" fill="#e0a526" opacity=".12"/>
+      <circle cx="648" cy="212" r="98" fill="#e0a526" opacity=".18"/>
+      <circle cx="648" cy="212" r="62" fill="#eab63f" opacity=".92"/>
+    </g>
+    <path d="M96 212 L196 92 L296 212 Z" fill="#06222a" opacity=".92"/>
+    <path d="M196 92 L296 212 L246 212 Z" fill="#0d3b43" opacity=".9"/>
+    <path d="M262 212 L330 128 L398 212 Z" fill="#06222a" opacity=".8"/>
+    <path d="M330 128 L398 212 L364 212 Z" fill="#0d3b43" opacity=".75"/>
+    <g stroke="#051c22" stroke-width="3" fill="none" opacity=".95" stroke-linecap="round">
+      <path d="M44 300 V232"/><path d="M44 232 L18 204"/><path d="M44 232 L33 198"/><path d="M44 232 L52 196"/><path d="M44 232 L68 202"/><path d="M44 232 L78 218"/>
+      <path d="M818 300 V240"/><path d="M818 240 L844 214"/><path d="M818 240 L829 208"/><path d="M818 240 L810 206"/><path d="M818 240 L794 212"/><path d="M818 240 L786 228"/>
+    </g>
+    <rect x="0" y="212" width="860" height="88" fill="#062a31"/>
+    <path d="M618 212 h60 l22 88 h-104 Z" fill="#e0a526" opacity=".16"/>
+    <g fill="#1d6b70" opacity=".55">
+      <rect x="40" y="226" width="300" height="3"/><rect x="380" y="226" width="180" height="3"/>
+      <rect x="120" y="242" width="420" height="3"/><rect x="600" y="242" width="150" height="3"/>
+      <rect x="60" y="260" width="240" height="3"/><rect x="340" y="260" width="330" height="3"/>
+      <rect x="160" y="278" width="380" height="3"/><rect x="580" y="278" width="200" height="3"/>
+    </g>
+    <rect x="432" y="98" width="3" height="112" fill="#04191e"/>
+    <path d="M433 104 L433 204 L338 204 Z" fill="#f7f0de" opacity=".96"/>
+    <path d="M433 160 L381 204 L433 204 Z" fill="#e0a526" opacity=".30"/>
+    <path d="M437 142 L437 204 L498 204 Z" fill="#ece0c2" opacity=".92"/>
+    <path d="M356 203 h152 q-14 24 -76 24 q-62 0 -76 -24 Z" fill="#04191e"/>
+    <rect x="392" y="196" width="80" height="4" fill="#0d3b43"/>
+    <rect width="860" height="300" fill="url(#shade)"/>
+    <rect x="0" y="0" width="860" height="5" fill="#e0a526" opacity=".6"/>
+    <rect x="0" y="295" width="860" height="5" fill="#e0a526" opacity=".6"/>
+    <rect x="0" y="11" width="860" height="1" fill="#e0a526" opacity=".32"/>
+    <rect x="0" y="288" width="860" height="1" fill="#e0a526" opacity=".32"/>
+  </svg>
+  <div class="hero-text">
+    <p class="eyebrow">Huit jours · six matinées de visite</p>
+    <h1>Une semaine au Caire, en famille</h1>
+    <p>Le programme de la semaine à Maadi : une sortie le matin, un après-midi pour souffler, et toujours du temps ensemble.</p>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs" aria-label="Navigation par jour">
+    <a href="#vue" data-link="vue">Vue d'ensemble</a>
+    <a href="#jour-2" data-link="jour-2">J2 ven</a>
+    <a href="#jour-3" data-link="jour-3">J3 sam</a>
+    <a href="#jour-4" data-link="jour-4">J4 dim</a>
+    <a href="#jour-5" data-link="jour-5">J5 lun</a>
+    <a href="#jour-6" data-link="jour-6">J6 mar</a>
+    <a href="#jour-7" data-link="jour-7">J7 mer</a>
+    <a href="#mots" data-link="mots">Parler</a>
+    <a href="#musique" data-link="musique">Musique</a>
+  </nav>
+
+  <!-- VUE D'ENSEMBLE -->
+  <section id="vue" class="view">
+    <h2>L'agenda de la semaine</h2>
+    <p class="lead">Une seule sortie par jour, le matin, de 9 h à midi. Seule exception, le samedi : les boutiques du bazar n'ouvrent pas avant 11 h, donc cette matinée-là commence vers 10 h et finit plus tard. Les après-midis restent libres pour la sieste et le repos à Maadi. Touchez une journée pour lire le détail.</p>
+
+    <div class="agenda">
+      <article class="row travel">
+        <div class="date"><b>J1</b><span>Jeu</span></div>
+        <div>
+          <h4>Arrivée et installation à Maadi</h4>
+          <p>Vol, installation et premier dîner en famille. Le quartier est calme et verdoyant, idéal pour se poser après le voyage.</p>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="date"><b>J2</b><span>Ven</span></div>
+        <div>
+          <h4>Plateau de Gizeh : pyramides et Sphinx</h4>
+          <p>Les pyramides de Khéops, Khéphren et Mykérinos, et le Sphinx. Les plus anciens monuments de la visite, à voir tôt le matin.</p>
+          <a class="go" href="#jour-2">Lire la journée →</a>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="date"><b>J3</b><span>Sam</span></div>
+        <div>
+          <h4>Khan el-Khalili et la rue al-Muizz</h4>
+          <p>Le grand bazar, en activité depuis 1382, et la rue-musée qui le longe. La sortie la plus animée de la semaine, taillée pour les jeunes.</p>
+          <a class="go" href="#jour-3">Lire la journée →</a>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="date"><b>J4</b><span>Dim</span></div>
+        <div>
+          <h4>Grand Egyptian Museum</h4>
+          <p>Le grand musée à côté des pyramides, avec la collection de Toutânkhamon, le grand escalier et la statue de Ramsès II.</p>
+          <a class="go" href="#jour-4">Lire la journée →</a>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="date"><b>J5</b><span>Lun</span></div>
+        <div>
+          <h4>Vieux Caire copte et civilisation égyptienne</h4>
+          <p>La forteresse de Babylone et ses églises, puis le musée de la civilisation égyptienne à Fustat, juste à côté, avec la salle des momies royales.</p>
+          <a class="go" href="#jour-5">Lire la journée →</a>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="date"><b>J6</b><span>Mar</span></div>
+        <div>
+          <h4>Caire islamique</h4>
+          <p>La mosquée Ibn Toulon, la citadelle de Saladin avec sa vue sur la ville, et le parc Al-Azhar pour se dépenser.</p>
+          <a class="go" href="#jour-6">Lire la journée →</a>
+        </div>
+      </article>
+
+      <article class="row">
+        <div class="date"><b>J7</b><span>Mer</span></div>
+        <div>
+          <h4>Balade en felouque sur le Nil</h4>
+          <p>Une dernière matinée sur le fleuve, au calme, avant de boucler les valises. La felouque est un bateau en bois à voile triangulaire.</p>
+          <a class="go" href="#jour-7">Lire la journée →</a>
+        </div>
+      </article>
+
+      <article class="row travel">
+        <div class="date"><b>J8</b><span>Jeu</span></div>
+        <div>
+          <h4>Départ</h4>
+          <p>Petit-déjeuner en famille, puis transfert vers l'aéroport. Prévoyez au moins deux heures avant le vol.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="meet">
+      <h3>Où et quand on se retrouve</h3>
+      <p>Premier dîner en famille le soir de l'arrivée.</p>
+      <p>Point de rendez-vous pour les sorties : à définir avec le chauffeur privé.</p>
+      <p>Heure de départ des sorties du matin : à fixer la veille.</p>
+      <p>Les deux jeunes sont libres le vendredi et le samedi : Gizeh et le bazar tombent donc ces jours-là.</p>
+    </div>
+    <div class="meet">
+      <h3>Manger sur place, et sans viande</h3>
+      <p>Bonne nouvelle pour qui mange peu de viande : la cuisine de rue égyptienne est en grande partie végétarienne. Le koshari mélange riz, lentilles, pâtes, pois chiches, oignons frits et sauce tomate. Le foul est une purée de fèves, et la taameya est le falafel égyptien, à la fève et non au pois chiche.</p>
+      <p><b>Koshary Abou Tarek</b>, au centre-ville, est l'institution du genre : 4,3 sur plus de 45 000 avis, bon marché, ouvert de 7 h à 1 h du matin, et entièrement végétarien.</p>
+      <p><b>Vegan In Our House</b>, rue 7 à Maadi, propose la seule carte entièrement végétale repérée près de chez vous.</p>
+      <p>Pour les tout-petits, <b>Calisto</b> et <b>The Courtyard</b>, tous deux à Maadi, ont un espace de jeux.</p>
+      <p>Chaque journée du programme a sa propre liste d'adresses, dans sa page.</p>
+    </div>
+
+  </section>
+
+  <!-- JOUR 2 -->
+  <section id="jour-2" class="view" hidden>
+    <div class="day-head">
+      <h2>Jour 2, vendredi : plateau de Gizeh</h2>
+      <p>Pyramides et Sphinx · environ 2 heures · 8 h à 16 h selon Google Maps</p>
+    </div>
+    <div class="context">
+      <h3>Le contexte</h3>
+      <p>Les trois grandes pyramides sont des tombeaux royaux de la IVe dynastie, élevés en quelques décennies pour trois pharaons d'une même famille : Khéops, son fils Khéphren et son petit-fils Mykérinos. Celle de Khéops, bâtie vers 2530 avant notre ère, est restée le plus haut bâtiment du monde jusqu'au début du XXe siècle.</p>
+      <p>Une pyramide n'est pas un monument isolé. C'est le cœur d'un complexe funéraire : un temple au bord de l'eau, une chaussée montante, un temple haut, puis la tombe. Le roi mort devait rejoindre le cycle solaire, et l'État mobilisait le pays entier pour l'y conduire. Construire la pyramide, c'était aussi fabriquer l'État : recensement des bras, impôt en nature, carrières, flottes de barges, boulangeries de chantier.</p>
+      <p>L'idée des esclaves sous le fouet vient d'Hollywood et de la tradition biblique, pas des sources égyptiennes. Les fouilles de Mark Lehner et Zahi Hawass, au sud du plateau, ont dégagé une véritable ville de bâtisseurs : boulangeries, brasseries, dortoirs, et un cimetière où les ouvriers sont enterrés avec leurs titres. C'étaient des travailleurs recrutés dans tout le pays, nourris et logés, organisés en équipes qui portaient des noms.</p>
+      <p>Le Sphinx, taillé directement dans le banc rocheux du plateau, est généralement attribué au règne de Khéphren. Il a été ensablé puis dégagé plusieurs fois, et certaines réparations visibles sur son flanc sont elles-mêmes antiques. Détail pour vous : une des couches géologiques du plateau porte le nom de formation de Maadi, du quartier où vous logez.</p>
+    </div>
+    <h3>Ce qu'il faut savoir</h3>
+    <ul class="points">
+      <li>La grande pyramide, celle de Khéops, a été construite il y a environ 4 500 ans.</li>
+      <li>Le plateau de Gizeh était une nécropole : pyramides, temples et tombes de rois, de reines et de dignitaires.</li>
+      <li>Le Sphinx, avec un corps de lion et une tête humaine, mesure environ 73 mètres de long pour 20 mètres de haut.</li>
+      <li>Le site est grand : prévoyez de la marche et du sable, même en décembre.</li>
+      <li>Les billets pour le plateau et pour l'intérieur des pyramides sont séparés.</li>
+      <li>L'intérieur de la grande pyramide est étroit, en pente et chaud. À éviter si l'espace confiné vous gêne.</li>
+      <li>Selon les avis Google Maps, des navettes électriques gratuites circulent dans le site.</li>
+      <li>Les chameaux et les chevaux proposent des promenades : négociez le prix avant de monter.</li>
+    </ul>
+    <h3>À voir sur place</h3>
+    <ul class="points">
+      <li>La vue classique du Sphinx avec les pyramides en arrière-plan.</li>
+      <li>Les trois grandes pyramides, Khéops, Khéphren et Mykérinos, de loin ou de près.</li>
+      <li>Les tombes de la nécropole autour des pyramides.</li>
+      <li>Le temple de la vallée, près de la pyramide de Khéphren.</li>
+      <li>La vue sur le désert et, au loin, sur la ville.</li>
+      <li>Les abords du Sphinx, où l'on peut prendre des photos de famille.</li>
+      <li>Sur le sable, un porte-bébé sera plus pratique qu'une poussette.</li>
+    </ul>
+    <h3>Où s'arrêter dans le quartier</h3>
+    <ul class="points">
+      <li>La rue Abou al-Hol al-Siyahi, en bas du plateau à Nazlet el-Semman, aligne les terrasses en toit avec vue directe sur les pyramides.</li>
+      <li><b>139 Pyramids Lounge</b>, la mieux notée du secteur : 4,8 sur plus de 4 200 avis, ouvre à 7 h.</li>
+      <li><b>Pyramids Cave Lounge</b>, 4,7 sur 843 avis, ouvre à 7 h 30. Un avis y signale d'excellents falafels végétariens.</li>
+      <li><b>Rokna Cafe</b>, 4,7 sur plus de 1 100 avis, ouvre à 8 h. Plus simple, bien pour un café avant d'entrer.</li>
+      <li><b>Sahara Lounge</b>, 4,7 sur plus de 1 200 avis, en face de l'entrée du spectacle Son et Lumière.</li>
+      <li>Avec la poussette : ces terrasses sont en étage et se montent par des escaliers. Demandez une table en bas si besoin.</li>
+    </ul>
+    <h3>Ce que disent les visiteurs</h3>
+    <ul class="points">
+      <li>Beaucoup trouvent le site impressionnant, malgré la foule.</li>
+      <li>Plusieurs conseillent de passer par l'entrée officielle pour acheter les billets sur place.</li>
+      <li>Des files d'attente peuvent se former à l'entrée des pyramides.</li>
+      <li>Les navettes internes sont jugées pratiques pour éviter les longues marches.</li>
+    </ul>
+    <div class="anecdote"><p>Le nez du Sphinx a disparu depuis longtemps, et de nombreuses légendes circulent sur ce mystère. Les historiens débattent encore des causes exactes de cette disparition.</p></div>
+    <h3>Pour aller plus loin</h3>
+    <div class="links"><ol>
+      <li><a href="https://fr.wikipedia.org/wiki/N%C3%A9cropole_de_Gizeh">Nécropole de Gizeh</a><span class="src">Wikipédia, fr</span><span class="why">Le plan du plateau, les trois pyramides et leurs dates. À lire en premier.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Sphinx_de_Gizeh">Sphinx de Gizeh</a><span class="src">Wikipédia, fr</span><span class="why">Dimensions exactes, attribution à Khéphren, histoire des ensablements.</span></li>
+      <li><a href="https://www.harvardmagazine.com/2003/07/who-built-the-pyramids.html">Who Built the Pyramids ?</a><span class="src">Harvard Magazine, en</span><span class="why">L'article de référence sur la ville des bâtisseurs fouillée par Mark Lehner.</span></li>
+      <li><a href="https://www.pbs.org/wgbh/nova/article/who-built-the-pyramids/">Who Built the Pyramids ?</a><span class="src">PBS NOVA, en</span><span class="why">Entretiens avec Lehner et Hawass sur l'organisation du chantier.</span></li>
+      <li><a href="https://www.youtube.com/results?search_query=documentaire+pyramides+de+Gizeh+arte">Documentaires sur les pyramides</a><span class="src">YouTube, recherche</span><span class="why">Ouvre une recherche plutôt qu'une vidéo précise, les chaînes bougeant souvent.</span></li>
+    </ol></div>
+    <h3>L'écoute du jour</h3>
+    <p>La semaine fait un trajet : on part aujourd'hui des monuments de la chanson arabe, et on arrive mercredi au rap et au mahraganat que les jeunes écoutent. Le lien s'ouvre dans YouTube ou Spotify, le cadre de cette page interdisant les lecteurs intégrés.</p>
+    <a class="pick" href="https://www.youtube.com/playlist?list=PL37ZslHoZNs6ZDff_Lf0mscEVYd2j6UBC"><span class="k">La sélection du jour · YouTube, 91 titres</span><span class="t">Egyptian Classics</span><span class="d">La playlist de Samuel Vale. Quatre-vingt-onze vidéos de classiques égyptiens : de quoi tenir toute la matinée à Gizeh.</span></a>
+    <p class="vocab-note">Le reste de la sélection de cette journée, cinq artistes, est dans l'onglet Musique.</p>
+    <h3>Les six mots du jour</h3>
+    <div class="vocab"><ol>
+      <li><span class="num">1</span><span class="ar">أهلاً</span><span class="tr">ahlan</span><span class="fr">salut, bonjour</span></li>
+      <li><span class="num">2</span><span class="ar">صباح الخير</span><span class="tr">sabaa7 el-kheer</span><span class="fr">bonjour, le matin</span></li>
+      <li><span class="num">3</span><span class="ar">صباح النور</span><span class="tr">sabaa7 en-noor</span><span class="fr">la réponse : « matin de lumière »</span></li>
+      <li><span class="num">4</span><span class="ar">تذكرة</span><span class="tr">tazkara</span><span class="fr">un billet</span></li>
+      <li><span class="num">5</span><span class="ar">بكام ده؟</span><span class="tr">bekaam da ?</span><span class="fr">ça coûte combien ?</span></li>
+      <li><span class="num">6</span><span class="ar">لأ شكراً</span><span class="tr">la2 shokran</span><span class="fr">non merci</span></li>
+    </ol></div>
+    <p class="vocab-note">Le couple sabaa7 el-kheer et sabaa7 en-noor est le plus payant des six : on vous salue, vous répondez « matin de lumière », et la conversation change de ton.</p>
+    <h3>Quiz</h3>
+    <div class="quiz">
+      <div class="q"><p>1. Quel est l'âge approximatif de la grande pyramide de Khéops ?</p>
+        <div class="opts"><button data-ok="false">1 000 ans</button><button data-ok="true">4 500 ans</button><button data-ok="false">10 000 ans</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>2. Le Sphinx a un corps de quel animal ?</p>
+        <div class="opts"><button data-ok="false">Chien</button><button data-ok="true">Lion</button><button data-ok="false">Cheval</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>3. Où doit-on acheter ses billets ?</p>
+        <div class="opts"><button data-ok="false">Auprès d'un rabatteur</button><button data-ok="true">À l'entrée officielle</button></div>
+        <p class="feedback"></p></div>
+    </div>
+  </section>
+
+  <!-- JOUR 3 -->
+  <section id="jour-3" class="view" hidden>
+    <div class="day-head">
+      <h2>Jour 3, samedi : Khan el-Khalili et la rue al-Muizz</h2>
+      <p>Le grand bazar · environ 2 h 30 · boutiques de 11 h à 23 h selon Google Maps</p>
+    </div>
+    <div class="context">
+      <h3>Le contexte</h3>
+      <p>Le Khan el-Khalili n'est pas un marché à touristes posé là récemment. C'est un quartier commerçant en activité depuis plus de six siècles. Entre 1382 et 1389, sous le sultan mamelouk Barquq, son grand écuyer, l'émir Djaharkas el-Khalili, fit bâtir un grand khan, c'est-à-dire un caravansérail où les marchands et leurs marchandises s'arrêtaient. Le bâtiment a fini par donner son nom à tout le quartier.</p>
+      <p>Le choix du terrain n'avait rien d'anodin. Pour construire, l'émir fit démolir un mausolée fatimide, la Tombe au safran, où reposaient les califes fatimides, ceux-là mêmes qui avaient fondé Le Caire en 969. Les chroniques racontent que leurs ossements furent jetés dans les collines de détritus à l'est de la ville. Élever un marché sur les tombes des fondateurs, c'était une façon mamelouke de dire qu'une époque était refermée.</p>
+      <p>Le khan se trouvait au centre de la zone économique la plus active du Caire, près de la mosquée al-Hussein et à deux pas d'al-Azhar, et les sultans suivants ont construit autour. Au début du XVIe siècle, al-Ghouri, dernier Mamelouk à régner vraiment, a fait raser le khan d'origine pour le rebâtir en 1511 en y ajoutant son propre complexe religieux. Ce que vous verrez est donc une couche sur une couche.</p>
+      <p>Le quartier fait partie du Caire historique, inscrit au patrimoine mondial de l'UNESCO depuis 1979. La rue al-Muizz, qui part vers le sud, aligne sur environ un kilomètre des monuments fatimides, ayyoubides, mamelouks et ottomans. C'est la vraie promenade historique du secteur, piétonne sur une bonne partie, et elle est agréable avant l'ouverture des boutiques.</p>
+    </div>
+    <h3>Ce qu'il faut savoir</h3>
+    <ul class="points">
+      <li>Les boutiques ouvrent vers 11 h d'après Google Maps, et le quartier ne se remplit vraiment qu'en fin de journée.</li>
+      <li>La rue al-Muizz, elle, se parcourt plus tôt : c'est une enfilade de monuments, pas une rue de commerces.</li>
+      <li>Le marchandage est la règle du lieu, pas une impolitesse.</li>
+      <li>Les premiers prix annoncés aux touristes sont très gonflés : des avis parlent de cinq fois le prix réel.</li>
+      <li>Beaucoup d'objets vendus comme artisanat local sont en réalité importés.</li>
+      <li>Le café El Fishawi fonctionne sans interruption depuis le XVIIIe siècle.</li>
+      <li>La mosquée al-Hussein est dans le quartier, et l'université al-Azhar juste à côté.</li>
+      <li>Le parc Al-Azhar est à une dizaine de minutes : repli utile si les enfants saturent.</li>
+    </ul>
+    <h3>À voir sur place</h3>
+    <ul class="points">
+      <li>Les portes mameloukes du souk, dont Bab al-Ghouri et Bab al-Badistan.</li>
+      <li>Le complexe d'al-Ghouri, reconstruit en 1511.</li>
+      <li>Les ruelles d'artisans : cuivre martelé, verre soufflé, bois incrusté.</li>
+      <li>Les boutiques de lanternes, les plus photogéniques du quartier.</li>
+      <li>La rue al-Muizz et sa succession de façades datées.</li>
+      <li>Un thé à la menthe ou un café à El Fishawi, assis dans la ruelle.</li>
+    </ul>
+    <h3>Où s'arrêter dans le quartier</h3>
+    <ul class="points">
+      <li><b>El Fishawi</b>, dans les ruelles du souk, fonctionne sans interruption depuis le XVIIIe siècle. C'est l'arrêt thé à la menthe du quartier.</li>
+      <li><b>Khan El Khalili Restaurant et café Naguib Mahfouz</b>, 5 Sekat al-Badistan, 4,2 sur plus de 5 000 avis, ouvre à 10 h. Climatisé et calme au milieu du souk : c'est le repli quand le bébé sature.</li>
+      <li>Les deux rues à faire : al-Muizz pour marcher entre les monuments, Sekat al-Badistan pour les boutiques couvertes.</li>
+      <li>Végétarien : koshari et falafels se trouvent à tous les coins de rue ici, c'est la nourriture ordinaire du quartier.</li>
+    </ul>
+    <h3>Ce que disent les visiteurs</h3>
+    <ul class="points">
+      <li>L'atmosphère, les ruelles et les lanternes reviennent dans presque tous les avis.</li>
+      <li>Plusieurs visiteurs trouvent les prix trop élevés et le marchandage obligatoire.</li>
+      <li>Certains signalent de l'artisanat importé vendu comme local.</li>
+      <li>Le quartier est décrit comme chaotique mais sûr.</li>
+      <li>Les cafés historiques du secteur sont souvent cités comme le meilleur moment.</li>
+    </ul>
+    <div class="anecdote"><p>Naguib Mahfouz, prix Nobel de littérature en 1988, a donné le titre Khan el-Khalili à l'un de ses romans. Un café-restaurant du quartier porte aujourd'hui son nom.</p></div>
+    <h3>Pour aller plus loin</h3>
+    <div class="links"><ol>
+      <li><a href="https://fr.wikipedia.org/wiki/Kh%C3%A2n_al-Khalili">Khân al-Khalili</a><span class="src">Wikipédia, fr</span><span class="why">La fiche du souk et de son caravansérail d'origine.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Khan_el-Khalili">Khan el-Khalili</a><span class="src">Wikipédia, en</span><span class="why">Bien plus détaillée : la Tombe au safran, Djaharkas, la reconstruction d'al-Ghouri.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Architecture_mamelouke">Architecture mamelouke</a><span class="src">Wikipédia, fr</span><span class="why">Pour reconnaître ce que vous voyez dans les ruelles et sur la rue al-Muizz.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Liste_du_patrimoine_mondial_en_%C3%89gypte">Caire historique à l'UNESCO</a><span class="src">Wikipédia, fr</span><span class="why">Le classement de 1979 et les cinq secteurs qu'il couvre.</span></li>
+      <li><a href="https://www.youtube.com/results?search_query=documentaire+Caire+islamique+Khan+el+Khalili">Documentaires sur le Caire islamique</a><span class="src">YouTube, recherche</span><span class="why">Vues des souks et des monuments mamelouks.</span></li>
+    </ol></div>
+    <h3>L'écoute du jour</h3>
+    <p>La bande-son du quartier, et elle n'a rien de classique. Le shaabi est la musique populaire des rues du Caire, et le mahraganat en est la version électronique, née dans les quartiers populaires.</p>
+    <a class="pick" href="https://youtu.be/9d4h6U9-RnQ"><span class="k">La sélection du jour · YouTube, 6,7 millions de vues</span><span class="t">Lege-Cy, Arafa</span><span class="d">Du rap égyptien, par l'une des figures de proue de la scène actuelle avec Wegz et Marwan Pablo. C'est exactement la musique qui sort des boutiques et des voitures : elle a plus sa place au bazar que partout ailleurs.</span></a>
+    <p class="vocab-note">Le reste de la sélection de cette journée, cinq artistes, est dans l'onglet Musique.</p>
+    <h3>Les six mots du jour</h3>
+    <div class="vocab"><ol>
+      <li><span class="num">1</span><span class="ar">سوق</span><span class="tr">soo2</span><span class="fr">marché</span></li>
+      <li><span class="num">2</span><span class="ar">عايز</span><span class="tr">3aayez (h.) · 3ayza (f.)</span><span class="fr">je voudrais</span></li>
+      <li><span class="num">3</span><span class="ar">غالي أوي</span><span class="tr">ghaali awi</span><span class="fr">c'est très cher</span></li>
+      <li><span class="num">4</span><span class="ar">فيه حاجة أرخص؟</span><span class="tr">fee 7aaga arkhas ?</span><span class="fr">vous avez moins cher ?</span></li>
+      <li><span class="num">5</span><span class="ar">الحساب</span><span class="tr">el-7esaab</span><span class="fr">l'addition</span></li>
+      <li><span class="num">6</span><span class="ar">خلاص</span><span class="tr">khalaas</span><span class="fr">ça suffit, c'est réglé</span></li>
+    </ol></div>
+    <p class="vocab-note">La séquence complète du marchandage : « bekaam da ? » puis « ghaali awi » puis « fee 7aaga arkhas ? ». Les chiffres sont dans l'onglet Parler.</p>
+    <h3>Quiz</h3>
+    <div class="quiz">
+      <div class="q"><p>1. Que désigne le mot « khan » ?</p>
+        <div class="opts"><button data-ok="false">Un palais</button><button data-ok="true">Un caravansérail</button><button data-ok="false">Une mosquée</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>2. Sur quoi le marché a-t-il été construit en 1382 ?</p>
+        <div class="opts"><button data-ok="true">Un mausolée fatimide</button><button data-ok="false">Un temple pharaonique</button><button data-ok="false">Un port romain</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>3. À quelle heure ouvrent les boutiques d'après Google Maps ?</p>
+        <div class="opts"><button data-ok="false">8 h</button><button data-ok="true">11 h</button><button data-ok="false">15 h</button></div>
+        <p class="feedback"></p></div>
+    </div>
+  </section>
+
+  <!-- JOUR 4 -->
+  <section id="jour-4" class="view" hidden>
+    <div class="day-head">
+      <h2>Jour 4, dimanche : Grand Egyptian Museum</h2>
+      <p>Collections égyptiennes et Toutânkhamon · 2 à 3 heures · 9 h à 18 h selon Google Maps</p>
+    </div>
+    <div class="context">
+      <h3>Le contexte</h3>
+      <p>Ce musée est l'aboutissement d'un projet lancé en 1992. Le concours international d'architecture a été remporté en 2003 par l'agence dublinoise Heneghan Peng. L'ouverture, d'abord annoncée pour 2018, a été repoussée par les bouleversements politiques, les dépassements de budget, la pandémie, puis les tensions régionales. Une ouverture partielle a eu lieu en octobre 2024, et l'inauguration officielle le 1er novembre 2025. Le coût a dépassé le milliard de dollars.</p>
+      <p>L'idée de départ : vider le musée de Tahrir, trop petit et saturé depuis des décennies, et réinstaller les collections en vue des pyramides, à environ deux kilomètres du plateau. L'architecture joue de ce voisinage : façade triangulaire qui reprend la géométrie des pyramides, et grand escalier qui débouche sur une baie vitrée les encadrant.</p>
+      <p>C'est le plus grand musée du monde consacré à une seule civilisation, avec environ 81 000 m² de surface. La collection de Toutânkhamon y est montrée en entier pour la première fois, soit plus de cinq mille objets, là où Tahrir n'en présentait qu'une sélection.</p>
+      <p>Pourquoi Toutânkhamon fascine autant alors que son règne fut court et mineur : il est mort vers dix-neuf ans et n'a presque rien laissé comme souverain. Sa célébrité vient de sa tombe, retrouvée intacte par Howard Carter en 1922, dans un monde qui n'avait jamais vu un mobilier funéraire royal complet. La visite est donc moins une leçon de politique qu'une plongée dans un trousseau de mort intégral.</p>
+    </div>
+    <h3>Ce qu'il faut savoir</h3>
+    <ul class="points">
+      <li>Le Grand Egyptian Museum se trouve à Gizeh, à quelques minutes des pyramides.</li>
+      <li>Il est ouvert au public depuis 2025 et présente une très grande partie des collections égyptiennes.</li>
+      <li>Il expose la collection de Toutânkhamon, dont le célèbre masque funéraire.</li>
+      <li>Un grand escalier relie les différentes époques de l'histoire égyptienne, bordé de statues et d'objets.</li>
+      <li>Une grande statue de Ramsès II accueille les visiteurs dans le hall principal.</li>
+      <li>Le bateau solaire de Khéops est exposé dans une salle dédiée.</li>
+      <li>Le musée est immense : un parcours de 2 à 3 heures suffit pour l'essentiel.</li>
+      <li>Selon Google Maps, le musée ouvre à 9 h et ferme à 18 h, avec une fermeture à 21 h le mercredi et le samedi.</li>
+    </ul>
+    <h3>À voir sur place</h3>
+    <ul class="points">
+      <li>La galerie de Toutânkhamon, la plus demandée.</li>
+      <li>Le grand escalier et ses statues.</li>
+      <li>La statue de Ramsès II dans le hall.</li>
+      <li>Le bateau solaire de Khéops, dans sa salle.</li>
+      <li>Les bijoux, meubles et objets du quotidien.</li>
+      <li>Les cafés et restaurants pour une pause.</li>
+    </ul>
+    <h3>Où s'arrêter dans le quartier</h3>
+    <ul class="points">
+      <li><b>Bittersweet</b>, dans l'enceinte même du musée, 4,7 sur plus de 3 000 avis, ouvre à 9 h avec lui.</li>
+      <li><b>Akemi</b>, au Royal Great Pyramid Inn tout proche, 4,7 sur 589 avis, nettement plus cher.</li>
+      <li>Le musée a ses propres cafés et restaurants, et les avis les trouvent bons : avec des tout-petits, inutile de ressortir pour manger.</li>
+    </ul>
+    <h3>Ce que disent les visiteurs</h3>
+    <ul class="points">
+      <li>L'architecture et la présentation des objets sont très appréciées.</li>
+      <li>Les cartels sont en anglais et en arabe.</li>
+      <li>Plusieurs visiteurs conseillent un guide pour mieux comprendre les collections.</li>
+      <li>Certains trouvent le musée trop vaste pour une seule visite : ciblez les salles principales.</li>
+    </ul>
+    <div class="anecdote"><p>Le bateau solaire de Khéops a été retrouvé démonté dans une fosse, près de la grande pyramide, en 1954. Il a été reconstitué ensuite.</p></div>
+    <h3>Pour aller plus loin</h3>
+    <div class="links"><ol>
+      <li><a href="https://en.wikipedia.org/wiki/Grand_Egyptian_Museum">Grand Egyptian Museum</a><span class="src">Wikipédia, en</span><span class="why">Historique du projet, collections, chiffres.</span></li>
+      <li><a href="https://www.dezeen.com/2025/10/29/grand-egyptian-museum-heneghan-peng-architects/">Le bâtiment par Heneghan Peng</a><span class="src">Dezeen, en</span><span class="why">Photos et parti architectural, utile avant d'y entrer.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Tout%C3%A2nkhamon">Toutânkhamon</a><span class="src">Wikipédia, fr</span><span class="why">Le règne, la momie, et pourquoi il reste si mal connu.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Howard_Carter">Howard Carter</a><span class="src">Wikipédia, fr</span><span class="why">La découverte de 1922 et ce qu'elle a changé.</span></li>
+      <li><a href="https://www.youtube.com/results?search_query=documentaire+Tout%C3%A2nkhamon+tombe+Carter">Documentaires sur Toutânkhamon</a><span class="src">YouTube, recherche</span><span class="why">De quoi préparer la galerie la plus fréquentée du musée.</span></li>
+    </ol></div>
+    <h3>L'écoute du jour</h3>
+    <p>L'âge d'or orchestral, celui des grands films égyptiens, puis ce que la génération actuelle en fait.</p>
+    <a class="pick" href="https://youtu.be/0PmysOHRFVM"><span class="k">La sélection du jour · YouTube, 2021</span><span class="t">Dina El Wedidi et DJ Totti, Elkoun</span><span class="d">« L'univers ». Elle chante, compose et écrit, lui produit : exactement le patrimoine relu par la génération actuelle, comme le musée.</span></a>
+    <p class="vocab-note">Le reste de la sélection de cette journée, cinq artistes, est dans l'onglet Musique.</p>
+    <h3>Les six mots du jour</h3>
+    <div class="vocab"><ol>
+      <li><span class="num">1</span><span class="ar">لو سمحت</span><span class="tr">law sama7t (h.) · law sama7ti (f.)</span><span class="fr">s'il vous plaît</span></li>
+      <li><span class="num">2</span><span class="ar">شكراً</span><span class="tr">shokran</span><span class="fr">merci</span></li>
+      <li><span class="num">3</span><span class="ar">متشكر</span><span class="tr">metshakker (h.) · metshakkira (f.)</span><span class="fr">merci, la forme égyptienne</span></li>
+      <li><span class="num">4</span><span class="ar">العفو</span><span class="tr">el-3afw</span><span class="fr">je vous en prie</span></li>
+      <li><span class="num">5</span><span class="ar">ممكن صورة؟</span><span class="tr">momken soora ?</span><span class="fr">je peux prendre une photo ?</span></li>
+      <li><span class="num">6</span><span class="ar">حلو</span><span class="tr">7elw</span><span class="fr">beau, joli</span></li>
+    </ol></div>
+    <p class="vocab-note">Le mot 5 évite bien des malentendus dans les salles où la photo est encadrée.</p>
+    <h3>Quiz</h3>
+    <div class="quiz">
+      <div class="q"><p>1. Quelle statue accueille les visiteurs dans le hall ?</p>
+        <div class="opts"><button data-ok="false">Un sphinx</button><button data-ok="true">Ramsès II</button><button data-ok="false">Khéops</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>2. Quelle collection est la plus demandée ?</p>
+        <div class="opts"><button data-ok="true">Toutânkhamon</button><button data-ok="false">Cléopâtre</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>3. Jusqu'à quelle heure le musée ouvre-t-il le mercredi ?</p>
+        <div class="opts"><button data-ok="false">17 h</button><button data-ok="true">21 h</button><button data-ok="false">23 h</button></div>
+        <p class="feedback"></p></div>
+    </div>
+  </section>
+
+  <!-- JOUR 5 -->
+  <section id="jour-5" class="view" hidden>
+    <div class="day-head">
+      <h2>Jour 5, lundi : Vieux Caire copte et civilisation égyptienne</h2>
+      <p>Forteresse, églises et momies royales · environ 3 heures · 9 h à 16 h pour les églises, 9 h à 17 h pour le musée</p>
+    </div>
+    <div class="context">
+      <h3>Le contexte : le Vieux Caire copte</h3>
+      <p>Avant Le Caire, il y avait Babylone d'Égypte, poste militaire au point où le fleuve se resserre. Les Romains y ont installé une forteresse, traditionnellement associée à l'empereur Trajan au début du IIe siècle, sur un site plus ancien. C'est là que l'armée arabe de Amr ibn al-As a mis le siège en 640 et 641, avant de fonder Fustat juste au nord. Le quartier est donc plus vieux que la ville qui l'entoure.</p>
+      <p>L'église suspendue porte bien son nom : sa nef repose sur le passage de la porte sud de la forteresse, entre deux tours en fer à cheval. On y monte par un escalier d'une trentaine de marches, et les voyageurs anciens décrivaient une église qui semblait flotter. Elle a servi de siège au patriarcat copte pendant des siècles.</p>
+      <p>Les coptes sont les chrétiens d'Égypte, héritiers de l'Église d'Alexandrie, séparée du reste de la chrétienté après le concile de Chalcédoine en 451. Le mot vient du grec Aigyptios, qui veut dire égyptien. Leur langue liturgique, le copte, est le dernier état de la langue égyptienne ancienne, celle des hiéroglyphes.</p>
+      <p>L'église Saint-Serge tient sa renommée de la tradition de la fuite en Égypte : selon le récit copte, la Sainte Famille se serait abritée dans sa crypte. Ce récit structure encore une route de pèlerinage à travers le pays. Détail qui rend le quartier unique : dans un périmètre de quelques centaines de mètres se touchent des églises coptes, la synagogue Ben Ezra et, un peu plus loin, la première mosquée d'Afrique.</p>
+      <h3>Le contexte : le musée de la civilisation égyptienne</h3>
+      <p>À un peu plus d'un kilomètre des églises, à Fustat, ce musée raconte autre chose que celui de Gizeh. Là où le Grand Egyptian Museum se concentre sur l'Égypte des pharaons, celui-ci suit le fil de la civilisation égyptienne de la préhistoire à aujourd'hui, en traversant les époques copte, islamique, ottomane et moderne, avec une collection d'environ cinquante mille objets.</p>
+      <p>Il avait ouvert partiellement en 2017, mais son inauguration officielle, le 3 avril 2021, s'est faite en spectacle. Vingt-deux momies royales, dix-huit rois et quatre reines, ont traversé Le Caire depuis le musée de Tahrir, chacune sur un véhicule décoré, dans un cortège retransmis par des centaines de chaînes de télévision. L'événement s'appelait la Parade dorée des pharaons.</p>
+      <p>La salle des momies royales, ouverte au public le 18 avril 2021, est le cœur de la visite. Elle a été conçue pour donner l'impression de descendre dans la Vallée des Rois, où ces momies reposaient. On y voit une vingtaine de souverains des XVIIe à XXe dynasties, parmi lesquels Ramsès II, Thoutmôsis III et Hatchepsout, chacun accompagné d'une notice sur son règne.</p>
+      <p>C'est la matinée la plus chargée de la semaine, avec deux lieux au lieu d'un. Si le rythme des petits ne suit pas, gardez les églises et laissez le musée, ou l'inverse : la salle des momies vaut à elle seule le déplacement.</p>
+    </div>
+    <h3>Ce qu'il faut savoir</h3>
+    <ul class="points">
+      <li>Le Vieux Caire regroupe certains des plus anciens lieux chrétiens coptes de la ville.</li>
+      <li>La forteresse de Babylone est une forteresse romaine dont une partie des murs reste visible.</li>
+      <li>L'église suspendue (Al-Moallaqa) est bâtie au-dessus d'une porte de cette forteresse, d'où son nom.</li>
+      <li>Son plafond en bois est souvent comparé à une arche de Noé par les visiteurs.</li>
+      <li>L'église Saint-Serge, dite Abou Serga, est liée à la tradition de la Sainte Famille.</li>
+      <li>L'entrée de la plupart de ces lieux est gratuite, mais le musée copte est payant.</li>
+      <li>Le musée de la civilisation ouvre de 9 h à 17 h tous les jours, avec une ouverture en soirée le vendredi de 18 h à 21 h.</li>
+      <li>Les photos sont interdites dans la salle des momies royales.</li>
+      <li>Un avis mentionne un billet autour de 550 livres égyptiennes, à réserver en ligne de préférence.</li>
+      <li>Le métro Mar Girgis desservant les églises est à quelques minutes à pied.</li>
+    </ul>
+    <h3>À voir sur place</h3>
+    <ul class="points">
+      <li>Les tours rondes en brique de la forteresse de Babylone.</li>
+      <li>L'intérieur de l'église suspendue, avec ses icônes incrustées d'ivoire et ses colonnes de marbre.</li>
+      <li>La crypte de l'église Saint-Serge et le puits qui lui est associé.</li>
+      <li>Les ruelles étroites du quartier copte, parfaites pour une promenade lente.</li>
+      <li>La salle des momies royales, en sous-sol, parcours unique et silencieux.</li>
+      <li>La galerie centrale du musée, qui va de la préhistoire à l'époque moderne.</li>
+      <li>La salle des textiles, moins connue et peu fréquentée.</li>
+      <li>Le bassin d'Ain al-Sira, devant le musée.</li>
+    </ul>
+    <h3>Où s'arrêter dans le quartier</h3>
+    <ul class="points">
+      <li><b>Old Cairo Restaurant &amp; Cafe</b>, 20 rue Mari Gerges, à côté des églises, 4,5 sur plus de 700 avis, de 7 h 20 à 18 h. Les avis citent le koshari, la soupe de lentilles et les sandwichs aux falafels : c'est la meilleure adresse végétarienne de la semaine, et elle est sur place.</li>
+      <li>La rue Mar Girgis est l'axe du quartier copte. Tout se fait à pied depuis la station de métro du même nom, et le musée de la civilisation est à quelques minutes en voiture.</li>
+      <li>Pas de café au musée de la civilisation d'après les avis : prévoyez l'arrêt avant ou après, pas pendant.</li>
+    </ul>
+    <h3>Ce que disent les visiteurs</h3>
+    <ul class="points">
+      <li>L'atmosphère calme et recueillie des églises est souvent saluée.</li>
+      <li>Plusieurs avis signalent des tours trop chers autour du quartier copte.</li>
+      <li>La salle des momies est décrite comme le point fort du musée, bien mise en scène et respectueuse.</li>
+      <li>Plusieurs visiteurs conseillent de commencer par les momies puis de remonter au rez-de-chaussée.</li>
+      <li>Certains recommandent de prévoir trois heures pour le musée seul.</li>
+    </ul>
+    <div class="anecdote"><p>Le nom de la forteresse fait référence à l'ancienne ville de Babylone d'Égypte, qui se trouvait à cet endroit à l'époque romaine. Le musée des momies est bâti à quelques centaines de mètres de là, sur le site de Fustat, la première capitale musulmane d'Égypte.</p></div>
+    <h3>Pour aller plus loin</h3>
+    <div class="links"><ol>
+      <li><a href="https://fr.wikipedia.org/wiki/Vieux-Caire">Vieux-Caire</a><span class="src">Wikipédia, fr</span><span class="why">Le quartier dans son ensemble : forteresse, églises, synagogue, première mosquée.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Al-Mu%27allaqah">Église suspendue (Al-Mu'allaqah)</a><span class="src">Wikipédia, fr</span><span class="why">Pourquoi la nef repose sur une porte romaine.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/National_Museum_of_Egyptian_Civilization">Musée de la civilisation égyptienne</a><span class="src">Wikipédia, en</span><span class="why">Le parcours du musée et la liste des momies royales exposées.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Pharaohs%27_Golden_Parade">La Parade dorée des pharaons</a><span class="src">Wikipédia, en</span><span class="why">Le transfert télévisé des vingt-deux momies, le 3 avril 2021.</span></li>
+      <li><a href="https://www.youtube.com/results?search_query=Pharaohs+Golden+Parade+2021+momies+royales">La parade de 2021 en vidéo</a><span class="src">YouTube, recherche</span><span class="why">Le cortège a été diffusé en direct : les images sont spectaculaires.</span></li>
+    </ol></div>
+    <h3>L'écoute du jour</h3>
+    <p>Les chants coptes, à écouter avant d'entrer dans les églises. Ce répertoire est tenu pour le dernier lien vivant avec l'Égypte d'avant l'islam, ce qui tombe bien le jour où vous voyez aussi les momies royales.</p>
+    <a class="pick" href="https://youtu.be/oi42KjyOf4s"><span class="k">La sélection du jour · YouTube, album Zero</span><span class="t">Alewya, Cairo FM</span><span class="d">Aucun de vos six liens n'est du chant copte, donc cette journée reçoit le morceau le plus atmosphérique du lot, à écouter sur le trajet plutôt que dans les églises. Sorti il y a quelques semaines, déjà plus de 500 000 vues.</span></a>
+    <p class="vocab-note">Le reste de la sélection de cette journée, cinq artistes, est dans l'onglet Musique.</p>
+    <h3>Les six mots du jour</h3>
+    <div class="vocab"><ol>
+      <li><span class="num">1</span><span class="ar">أيوه</span><span class="tr">aywa</span><span class="fr">oui</span></li>
+      <li><span class="num">2</span><span class="ar">لأ</span><span class="tr">la2</span><span class="fr">non</span></li>
+      <li><span class="num">3</span><span class="ar">ماشي</span><span class="tr">maashi</span><span class="fr">d'accord</span></li>
+      <li><span class="num">4</span><span class="ar">تمام</span><span class="tr">tamaam</span><span class="fr">parfait</span></li>
+      <li><span class="num">5</span><span class="ar">مش فاهمة</span><span class="tr">mesh fahma (f.) · mesh faahem (h.)</span><span class="fr">je ne comprends pas</span></li>
+      <li><span class="num">6</span><span class="ar">معلش</span><span class="tr">ma3lesh</span><span class="fr">tant pis, ce n'est rien</span></li>
+    </ol></div>
+    <p class="vocab-note">Les six mots qui font le liant de toute conversation. « Ma3lesh » est sans doute le plus égyptien de la liste.</p>
+    <h3>Quiz</h3>
+    <div class="quiz">
+      <div class="q"><p>1. La forteresse de Babylone est de quelle époque ?</p>
+        <div class="opts"><button data-ok="true">Romaine</button><button data-ok="false">Pharaonique</button><button data-ok="false">Moderne</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>2. Pourquoi l'église suspendue porte-t-elle ce nom ?</p>
+        <div class="opts"><button data-ok="true">Elle est bâtie au-dessus d'une porte de la forteresse</button><button data-ok="false">Elle est construite sur un pilier de bois</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>3. Comment les momies royales sont-elles arrivées au musée en 2021 ?</p>
+        <div class="opts"><button data-ok="false">Discrètement, de nuit</button><button data-ok="true">Par un cortège télévisé à travers Le Caire</button><button data-ok="false">Par bateau sur le Nil</button></div>
+        <p class="feedback"></p></div>
+    </div>
+  </section>
+
+  <!-- JOUR 6 -->
+  <section id="jour-6" class="view" hidden>
+    <div class="day-head">
+      <h2>Jour 6, mardi : Caire islamique</h2>
+      <p>Mosquée Ibn Toulon, citadelle et parc Al-Azhar · environ 3 heures · 8 h à 17 h pour la citadelle, 9 h à 16 h pour la mosquée</p>
+    </div>
+    <div class="context">
+      <h3>Le contexte : Ibn Toulon</h3>
+      <p>Ahmad ibn Toulon, fils d'un esclave turc au service du calife abbasside, est envoyé gouverner l'Égypte en 868. Il profite de l'affaiblissement de Bagdad pour se rendre de fait indépendant et fonder sa propre dynastie. Il crée une capitale neuve, al-Qata'i, avec palais, hippodrome et hôpital, et y bâtit entre 876 et 879 une mosquée pour sa cour et ses troupes.</p>
+      <p>Il avait grandi à Samarra, alors capitale abbasside en Irak, et son chantier en reprend le modèle : brique cuite plutôt que pierre, piliers maçonnés au lieu de colonnes antiques réemployées, stuc sculpté, et un minaret à rampe extérieure en spirale. C'est pourquoi la mosquée ressemble davantage à l'Irak qu'au Caire, et pourquoi elle paraît si dépouillée à côté des mosquées mameloukes.</p>
+      <p>En 905, les Abbassides reprennent l'Égypte et rasent al-Qata'i. Seules la mosquée et le palais administratif sont épargnés. Ce que vous visitez est donc le dernier vestige d'une capitale disparue, et la plus ancienne mosquée d'Égypte conservée pour l'essentiel dans sa forme d'origine.</p>
+      <h3>Le contexte : la citadelle</h3>
+      <p>Saladin, qui vient de mettre fin au califat fatimide, fait fortifier l'éperon du Moqattam à partir de 1176, en pleine période des croisades. Le choix du site est militaire : il domine la ville et coupe la route de l'est. La citadelle restera le siège du pouvoir égyptien pendant près de sept siècles.</p>
+      <p>Mohammed Ali, officier ottoman d'origine albanaise, prend le pouvoir en 1805, fait massacrer les chefs mamelouks dans la citadelle en 1811 et lance la modernisation forcée du pays. Sa mosquée, commencée en 1830 et achevée sous un successeur en 1857, tourne délibérément le dos au style mamelouk du Caire pour imiter les grandes mosquées impériales d'Istanbul : coupole centrale, demi-coupoles, minarets en crayon. Le geste est politique autant qu'architectural, puisqu'il revendique un rang d'égal face à la capitale ottomane.</p>
+    </div>
+    <h3>Ce qu'il faut savoir</h3>
+    <ul class="points">
+      <li>La mosquée Ibn Toulon a été construite au IXe siècle, entre 876 et 879.</li>
+      <li>Elle possède une vaste cour centrale et un minaret en spirale, inspiré de modèles irakiens.</li>
+      <li>Selon les avis, c'est l'une des plus grandes mosquées anciennes du Caire encore dans son état d'origine.</li>
+      <li>La citadelle de Saladin a été commencée en 1176 par Saladin.</li>
+      <li>La mosquée de Mohammed Ali, à l'intérieur de la citadelle, est de style ottoman et très ornée.</li>
+      <li>Le Caire islamique est classé au patrimoine mondial de l'UNESCO.</li>
+      <li>Le parc Al-Azhar a été aménagé sur une ancienne décharge transformée en jardin.</li>
+      <li>Le parc offre une vue sur le vieux Caire et la citadelle.</li>
+    </ul>
+    <h3>À voir sur place</h3>
+    <ul class="points">
+      <li>La cour et le minaret de la mosquée Ibn Toulon.</li>
+      <li>La maison Gayer-Anderson, juste à côté de la mosquée.</li>
+      <li>La vue panoramique sur le Caire depuis la citadelle.</li>
+      <li>La mosquée de Mohammed Ali et son intérieur.</li>
+      <li>Le musée militaire de la citadelle.</li>
+      <li>Les terrasses du parc Al-Azhar.</li>
+    </ul>
+    <h3>Où s'arrêter dans le quartier</h3>
+    <ul class="points">
+      <li><b>El Gahsh</b>, à Sayeda Zeinab, ouvert 24 h sur 24 et très bon marché, 3,9 sur plus de 3 800 avis. Un avis vante les falafels et l'aubergine : c'est le petit-déjeuner égyptien traditionnel, et il est végétarien.</li>
+      <li><b>Tasha</b>, 4,7 sur 672 avis, mais n'ouvre qu'à midi : à garder pour un déjeuner après la sortie.</li>
+      <li><b>Ibn Hamido</b>, poissons et fruits de mer, 4,4 sur plus de 7 800 avis, ouvre à 9 h.</li>
+      <li>Le parc Al-Azhar a ses propres restaurants et les familles y pique-niquent : c'est l'endroit de la journée où laisser courir les enfants.</li>
+    </ul>
+    <h3>Ce que disent les visiteurs</h3>
+    <ul class="points">
+      <li>Le calme de la mosquée Ibn Toulon et sa grande cour sont souvent cités.</li>
+      <li>La vue depuis la citadelle revient très souvent dans les avis.</li>
+      <li>Certains regrettent un manque d'entretien à Ibn Toulon.</li>
+      <li>La mosquée de Mohammed Ali est très appréciée pour ses décors.</li>
+    </ul>
+    <div class="anecdote"><p>Le minaret en spirale d'Ibn Toulon se monte par un escalier étroit, à réserver aux personnes à l'aise en hauteur.</p></div>
+    <h3>Pour aller plus loin</h3>
+    <div class="links"><ol>
+      <li><a href="https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_Ibn_Touloun">Mosquée Ibn Touloun</a><span class="src">Wikipédia, fr</span><span class="why">La fondation toulounide et le minaret en spirale.</span></li>
+      <li><a href="https://archnet.org/sites/1522">Jami' ibn Tulun</a><span class="src">Archnet, en</span><span class="why">Fiche d'architecture savante : matériaux, ziyadas, campagnes de restauration.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Mosqu%C3%A9e_Mohammed_Ali">Mosquée Mohammed Ali</a><span class="src">Wikipédia, fr</span><span class="why">Le choix du modèle ottoman et le chantier de 1830 à 1857.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Cairo_Citadel">Citadelle du Caire</a><span class="src">Wikipédia, en</span><span class="why">Sept siècles de pouvoir, de Saladin à Mohammed Ali.</span></li>
+      <li><a href="https://www.youtube.com/results?search_query=documentaire+mosqu%C3%A9e+Ibn+Touloun+citadelle+Saladin+Caire">Documentaires sur la citadelle</a><span class="src">YouTube, recherche</span><span class="why">Pour situer la colline du Moqattam et la période des croisades.</span></li>
+    </ol></div>
+    <h3>L'écoute du jour</h3>
+    <p>Le chant soufi, l'inshad, qui va avec les mosquées de la journée. Ce sont des voix solistes portées par la percussion, et cela s'écoute comme on marche dans une grande cour vide.</p>
+    <a class="pick" href="https://youtu.be/lJdhAGlQWjM"><span class="k">La sélection du jour · YouTube, 2021</span><span class="t">YUNIS, Hajar El-Sha'yan</span><span class="d">De l'album Mulid El-Magnuon, qui explore les moulids soufis et la musique de mariage populaire. Le jour des mosquées, c'est le choix parfait.</span></a>
+    <p class="vocab-note">Le reste de la sélection de cette journée, cinq artistes, est dans l'onglet Musique.</p>
+    <h3>Les six mots du jour</h3>
+    <div class="vocab"><ol>
+      <li><span class="num">1</span><span class="ar">إزيك؟</span><span class="tr">ezzayyak ? (h.) · ezzayyek ? (f.)</span><span class="fr">comment ça va ?</span></li>
+      <li><span class="num">2</span><span class="ar">الحمد لله</span><span class="tr">el-7amdulillaah</span><span class="fr">ça va, Dieu merci</span></li>
+      <li><span class="num">3</span><span class="ar">مية</span><span class="tr">mayya</span><span class="fr">eau</span></li>
+      <li><span class="num">4</span><span class="ar">حر</span><span class="tr">7arr</span><span class="fr">il fait chaud</span></li>
+      <li><span class="num">5</span><span class="ar">بالراحة</span><span class="tr">ber-raa7a</span><span class="fr">doucement</span></li>
+      <li><span class="num">6</span><span class="ar">تعالى</span><span class="tr">ta3aala</span><span class="fr">viens</span></li>
+    </ol></div>
+    <p class="vocab-note">Les deux derniers servent beaucoup avec les enfants dans les escaliers de la citadelle.</p>
+    <h3>Quiz</h3>
+    <div class="quiz">
+      <div class="q"><p>1. À quel siècle remonte la mosquée Ibn Toulon ?</p>
+        <div class="opts"><button data-ok="true">IXe siècle</button><button data-ok="false">XVIIIe siècle</button><button data-ok="false">Ve siècle</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>2. Qui a commencé la citadelle en 1176 ?</p>
+        <div class="opts"><button data-ok="false">Khéops</button><button data-ok="true">Saladin</button><button data-ok="false">Mohammed Ali</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>3. Sur quoi le parc Al-Azhar a-t-il été aménagé ?</p>
+        <div class="opts"><button data-ok="false">Un ancien port</button><button data-ok="true">Une ancienne décharge</button></div>
+        <p class="feedback"></p></div>
+    </div>
+  </section>
+
+  <!-- JOUR 7 -->
+  <section id="jour-7" class="view" hidden>
+    <div class="day-head">
+      <h2>Jour 7, mercredi : balade en felouque sur le Nil</h2>
+      <p>Dernière matinée, sur le fleuve · environ 1 h 30 · à réserver à l'avance</p>
+    </div>
+    <div class="context">
+      <h3>Le contexte</h3>
+      <p>Le Caire n'est pas né ici par hasard. C'est le point où la vallée du Nil s'ouvre sur le delta, un verrou que chaque pouvoir a voulu tenir : les Romains avec la forteresse de Babylone, les conquérants arabes avec Fustat en 641, les Fatimides en fondant Le Caire en 969. Après une semaine de visites, vous aurez vu les trois.</p>
+      <p>Le fleuve que vous verrez n'est plus celui des pharaons. Depuis l'achèvement du haut barrage d'Assouan en 1970, la crue annuelle qui déposait le limon et réglait le calendrier agricole n'existe plus. Le Nil est devenu un cours d'eau régulé, et les îles du Caire, Gezira et Roda, sont des quartiers urbains plantés d'immeubles.</p>
+      <p>La felouque, elle, a très peu changé : coque en bois, voile latine triangulaire, pas de moteur. C'était le transport ordinaire des marchandises et des gens sur le fleuve. En ville, elle n'a survécu que comme bateau de promenade, et beaucoup de bateaux à moteur sont aujourd'hui vendus sous ce nom, d'où l'intérêt de regarder s'il y a un mât avant de monter.</p>
+      <p>Depuis l'eau, vous verrez la tour du Caire sur l'île de Gezira, construite entre 1956 et 1961 sous Nasser, l'Opéra, les ponts, et la rive de Maadi avec ses arbres. C'est la seule manière de voir la ville à plat, sans le bruit, et une façon tranquille de clore le séjour.</p>
+    </div>
+    <div class="anecdote">
+      <p><b>Le clin d'œil.</b> Le roman d'Agatha Christie paru en 1937 se joue précisément ici, pendant une croisière en Égypte. L'adaptation de 1978, réalisée par John Guillermin, a été tournée en Égypte avec Peter Ustinov dans le rôle de Poirot, entouré de David Niven, Bette Davis, Mia Farrow, Maggie Smith et Jane Birkin, sur une musique de Nino Rota. Ustinov a repris le personnage six fois en tout. L'affiche et les photos du film sont sur <a href="https://fr.wikipedia.org/wiki/Mort_sur_le_Nil_(film,_1978)">sa fiche Wikipédia</a>.</p>
+    </div>
+    <h3>Ce qu'il faut savoir</h3>
+    <ul class="points">
+      <li>La felouque est un bateau en bois à voile triangulaire, utilisé sur le Nil depuis des siècles.</li>
+      <li>Vérifiez à l'avance qu'il s'agit bien d'une felouque à voile et non d'un bateau à moteur.</li>
+      <li>Le tarif et la durée doivent être convenus avant de monter.</li>
+      <li>Un avis récent signale un tarif peu clair et une sortie plus courte que prévu : demandez le détail par écrit.</li>
+      <li>Les gilets de sauvetage doivent être fournis, surtout pour les enfants.</li>
+      <li>Les départs possibles : Zamalek, l'île au centre du Nil, ou la corniche de Maadi, plus proche de vous.</li>
+      <li>La matinée offre une lumière douce et un air plus frais que l'après-midi.</li>
+      <li>Certains prestataires demandent un acompte : vérifiez les conditions d'annulation.</li>
+    </ul>
+    <h3>À voir sur place</h3>
+    <ul class="points">
+      <li>Les rives du Nil, avec le Caire moderne en arrière-plan.</li>
+      <li>La tour du Caire et l'Opéra, sur l'île de Gezira.</li>
+      <li>Les ponts qui traversent le fleuve.</li>
+      <li>Les bateaux de croisière amarrés le long des quais.</li>
+      <li>Les jardins et les arbres de l'île de Zamalek.</li>
+    </ul>
+    <h3>Où s'arrêter dans le quartier</h3>
+    <ul class="points">
+      <li><b>Tenaya Riverside Dining</b>, sur la corniche près du Maadi Sporting and Yacht Club, 4,7 sur près de 1 300 avis, ouvre à 9 h. Au bord de l'eau, à deux pas d'un point d'embarquement.</li>
+      <li><b>Ovio Maadi</b>, 4,4 sur plus de 4 300 avis, ouvre à 8 h : le petit-déjeuner avant la felouque.</li>
+      <li><b>Vegan In Our House</b>, rue 7 à Maadi, 4,6 sur 259 avis, carte entièrement végétale. L'adresse est cachée à l'intérieur d'un autre restaurant et n'ouvre qu'à 13 h.</li>
+      <li><b>Calisto</b>, dans Familyland, 4,7 sur 544 avis : une aire de jeux juste à côté et une terrasse à l'écart de la route. Ouvre à midi.</li>
+      <li><b>The Courtyard Maadi</b>, 4,4 sur plus de 3 200 avis, ouvre à 10 h : plusieurs restaurants au même endroit et un espace enfants.</li>
+    </ul>
+    <h3>Ce que disent les visiteurs</h3>
+    <ul class="points">
+      <li>Les avis sur la balade à Zamalek sont partagés : certains la trouvent agréable, d'autres déçus.</li>
+      <li>Certains regrettent un moteur à la place de la voile et une sortie plus courte que prévu.</li>
+      <li>Les points de vue sur le Caire depuis le fleuve sont souvent salués.</li>
+      <li>Les avis conseillent de confirmer le tarif avant de monter à bord.</li>
+    </ul>
+    <div class="anecdote"><p>Pendant des siècles, la felouque a été le moyen de transport traditionnel sur le Nil. Aujourd'hui, les modèles à voile sont plus rares en ville, d'où l'intérêt de bien vérifier le bateau avant de réserver.</p></div>
+    <h3>Pour aller plus loin</h3>
+    <div class="links"><ol>
+      <li><a href="https://fr.wikipedia.org/wiki/Nil">Le Nil</a><span class="src">Wikipédia, fr</span><span class="why">Le fleuve, son régime et son rôle dans l'histoire égyptienne.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Haut_barrage_d%27Assouan">Haut barrage d'Assouan</a><span class="src">Wikipédia, fr</span><span class="why">Ce qui a mis fin à la crue annuelle en 1970, et à quel prix.</span></li>
+      <li><a href="https://en.wikipedia.org/wiki/Felucca">La felouque</a><span class="src">Wikipédia, en</span><span class="why">Le gréement latin et l'usage du bateau sur le Nil.</span></li>
+      <li><a href="https://fr.wikipedia.org/wiki/Histoire_du_Caire">Histoire du Caire</a><span class="src">Wikipédia, fr</span><span class="why">Fustat, al-Qata'i, la fondation fatimide : la synthèse de votre semaine.</span></li>
+      <li><a href="https://www.youtube.com/results?search_query=documentaire+Nil+%C3%89gypte+fleuve">Documentaires sur le Nil</a><span class="src">YouTube, recherche</span><span class="why">Bonne conclusion de séjour, à regarder avec les jeunes.</span></li>
+    </ol></div>
+    <h3>L'écoute du jour</h3>
+    <p>La musique du fleuve, c'est la Nubie, en amont. Et pour finir le séjour, ce que les jeunes du Caire ont dans les oreilles en ce moment : les bateaux de fête sur le Nil diffusent du rap d'un bout à l'autre de la ville.</p>
+    <a class="pick" href="https://open.spotify.com/playlist/37i9dQZEVXbLn7RQmT5Xv2"><span class="k">La sélection du jour · Spotify, mis à jour chaque jour</span><span class="t">Top 50, Égypte</span><span class="d">« Votre mise à jour quotidienne des titres les plus écoutés en Égypte. » La fin du parcours : ce que le pays écoute aujourd'hui.</span></a>
+    <p class="vocab-note">Le reste de la sélection de cette journée, cinq artistes, est dans l'onglet Musique.</p>
+    <h3>Les six mots du jour</h3>
+    <div class="vocab"><ol>
+      <li><span class="num">1</span><span class="ar">يلا بينا</span><span class="tr">yalla beena</span><span class="fr">allons-y</span></li>
+      <li><span class="num">2</span><span class="ar">استنى</span><span class="tr">estanna</span><span class="fr">attends</span></li>
+      <li><span class="num">3</span><span class="ar">عيلتي</span><span class="tr">3eelti</span><span class="fr">ma famille</span></li>
+      <li><span class="num">4</span><span class="ar">كل سنة وإنت طيب</span><span class="tr">koll sana w enta tayyeb</span><span class="fr">la formule de fête, Noël compris</span></li>
+      <li><span class="num">5</span><span class="ar">مع السلامة</span><span class="tr">ma3a-s-salaama</span><span class="fr">au revoir</span></li>
+      <li><span class="num">6</span><span class="ar">ألف شكر</span><span class="tr">alf shokr</span><span class="fr">mille mercis</span></li>
+    </ol></div>
+    <p class="vocab-note">On répond à « koll sana w enta tayyeb » en la renvoyant : « w enta tayyeb ».</p>
+    <h3>Quiz</h3>
+    <div class="quiz">
+      <div class="q"><p>1. Quelle est la forme de la voile d'une felouque ?</p>
+        <div class="opts"><button data-ok="true">Triangulaire</button><button data-ok="false">Carrée</button><button data-ok="false">Ronde</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>2. Que faut-il régler avant de monter à bord ?</p>
+        <div class="opts"><button data-ok="false">Rien, on paie à l'arrivée</button><button data-ok="true">Le tarif et la durée</button></div>
+        <p class="feedback"></p></div>
+      <div class="q"><p>3. Depuis quand le Nil n'a-t-il plus de crue annuelle ?</p>
+        <div class="opts"><button data-ok="false">Depuis l'Antiquité</button><button data-ok="true">Depuis le barrage d'Assouan, en 1970</button></div>
+        <p class="feedback"></p></div>
+    </div>
+  </section>
+
+  <!-- PARLER -->
+  <section id="mots" class="view" hidden>
+    <h2>Parler égyptien</h2>
+    <p class="lead">Une seule banque de 91 mots et phrases, rangée par situation. Chaque journée du programme en reprend six, sous son anecdote.</p>
+
+    <div class="goal">
+      <p><b>Liste refondue après deux relectures</b> : une relecture par des proches sur place, puis la fiche de survie de Hamid Mostafa, tuteur natif du Caire. Les formes ci-dessous sont celles du parler du Caire, pas de l'arabe littéraire.</p>
+      <p>J'ai supprimé les noms décoratifs de la version précédente, statue, momie, reine, pierre, tombe : jolis sur une page, jamais prononcés dans la vraie vie.</p>
+      <p>La fiche de Hamid est en vente sur <a href="https://arabicwithhamid.com/online-shop">arabicwithhamid.com</a>, avec l'audio enregistré par lui. Je ne la reproduis pas ici, je m'en suis servi pour vérifier.</p>
+    </div>
+
+    <h3>Lire la prononciation</h3>
+    <p>Cette notation est celle de Hamid, et elle est plus précise que l'alphabet latin seul, parce que l'arabe a des sons que le français n'écrit pas. Les chiffres se lisent comme des lettres.</p>
+    <ul class="points">
+      <li><b>7</b> est un h soufflé du fond de la gorge : sabaa<b>7</b> el-kheer.</li>
+      <li><b>3</b> est un son raclé plus profond encore, le âyn : es-saa<b>3</b>a.</li>
+      <li><b>2</b> est un petit arrêt net, comme entre les deux syllabes de « oh-oh » : la<b>2</b>, soo<b>2</b>.</li>
+      <li><b>kh</b> se lit comme la jota espagnole, <b>gh</b> comme un r français grasseyé.</li>
+      <li><b>aa</b>, <b>ee</b>, <b>oo</b> sont des voyelles longues : on tient le son.</li>
+      <li><b>g</b> est toujours dur, comme dans « gare ». C'est la marque de l'égyptien, là où le littéraire dit « dj ».</li>
+      <li>(h.) et (f.) indiquent la forme à employer selon que vous parlez à un homme ou à une femme.</li>
+    </ul>
+
+    <h3>Saluer et répondre</h3>    <p>Les salutations égyptiennes marchent par paires : à « matin du bien » on répond « matin de lumière ». C'est le premier réflexe à prendre.</p>    <div class="vocab"><ol>
+      <li><span class="num">1</span><span class="ar">أهلاً</span><span class="tr">ahlan</span><span class="fr">salut, bonjour</span></li>
+      <li><span class="num">2</span><span class="ar">أهلاً وسهلاً</span><span class="tr">ahlan wa sahlan</span><span class="fr">bienvenue</span></li>
+      <li><span class="num">3</span><span class="ar">صباح الخير</span><span class="tr">sabaa7 el-kheer</span><span class="fr">bonjour, le matin</span></li>
+      <li><span class="num">4</span><span class="ar">صباح النور</span><span class="tr">sabaa7 en-noor</span><span class="fr">la réponse : « matin de lumière »</span></li>
+      <li><span class="num">5</span><span class="ar">مسا الخير</span><span class="tr">masaa2 el-kheer</span><span class="fr">bonsoir</span></li>
+      <li><span class="num">6</span><span class="ar">مسا النور</span><span class="tr">masaa2 en-noor</span><span class="fr">la réponse du soir</span></li>
+      <li><span class="num">7</span><span class="ar">إزيك؟</span><span class="tr">ezzayyak ? (h.) · ezzayyek ? (f.)</span><span class="fr">comment ça va ?</span></li>
+      <li><span class="num">8</span><span class="ar">أنا كويس</span><span class="tr">ana kwayyes (h.) · ana kwayyesa (f.)</span><span class="fr">je vais bien</span></li>
+      <li><span class="num">9</span><span class="ar">الحمد لله</span><span class="tr">el-7amdulillaah</span><span class="fr">ça va, Dieu merci</span></li>
+      <li><span class="num">10</span><span class="ar">وإنت؟</span><span class="tr">w enta ? (h.) · w enti ? (f.)</span><span class="fr">et toi ?</span></li>
+      <li><span class="num">11</span><span class="ar">تصبح على خير</span><span class="tr">tesba7 3ala kheer (h.) · tesba7i (f.)</span><span class="fr">bonne nuit</span></li>
+      <li><span class="num">12</span><span class="ar">مع السلامة</span><span class="tr">ma3a-s-salaama</span><span class="fr">au revoir</span></li>
+    </ol></div>
+    <h3>Se présenter</h3>    <p>Pour le premier soir en famille.</p>    <div class="vocab"><ol>
+      <li><span class="num">13</span><span class="ar">اسمك إيه؟</span><span class="tr">esmak eh ? (h.) · esmek eh ? (f.)</span><span class="fr">comment tu t'appelles ?</span></li>
+      <li><span class="num">14</span><span class="ar">أنا اسمي…</span><span class="tr">ana esmi…</span><span class="fr">je m'appelle…</span></li>
+      <li><span class="num">15</span><span class="ar">تشرفنا</span><span class="tr">tasharrafna</span><span class="fr">enchanté</span></li>
+      <li><span class="num">16</span><span class="ar">أنا من فرنسا</span><span class="tr">ana men faransa</span><span class="fr">je viens de France</span></li>
+      <li><span class="num">17</span><span class="ar">دي بنتي</span><span class="tr">di benti</span><span class="fr">c'est ma fille</span></li>
+      <li><span class="num">18</span><span class="ar">عيلتي</span><span class="tr">3eelti</span><span class="fr">ma famille</span></li>
+    </ol></div>
+    <h3>La politesse</h3>    <div class="vocab"><ol>
+      <li><span class="num">19</span><span class="ar">لو سمحت</span><span class="tr">law sama7t (h.) · law sama7ti (f.)</span><span class="fr">s'il vous plaît</span></li>
+      <li><span class="num">20</span><span class="ar">شكراً</span><span class="tr">shokran</span><span class="fr">merci</span></li>
+      <li><span class="num">21</span><span class="ar">متشكر</span><span class="tr">metshakker (h.) · metshakkira (f.)</span><span class="fr">merci, la forme égyptienne</span></li>
+      <li><span class="num">22</span><span class="ar">ألف شكر</span><span class="tr">alf shokr</span><span class="fr">mille mercis</span></li>
+      <li><span class="num">23</span><span class="ar">العفو</span><span class="tr">el-3afw</span><span class="fr">je vous en prie</span></li>
+      <li><span class="num">24</span><span class="ar">آسف</span><span class="tr">aasef (h.) · asfa (f.)</span><span class="fr">pardon, désolé</span></li>
+      <li><span class="num">25</span><span class="ar">معلش</span><span class="tr">ma3lesh</span><span class="fr">tant pis, ce n'est rien</span></li>
+      <li><span class="num">26</span><span class="ar">ممكن صورة؟</span><span class="tr">momken soora ?</span><span class="fr">je peux prendre une photo ?</span></li>
+      <li><span class="num">27</span><span class="ar">إن شاء الله</span><span class="tr">en shaa2 allaah</span><span class="fr">si tout va bien. On l'entend sans arrêt</span></li>
+    </ol></div>
+    <h3>Oui, non, d'accord</h3>    <div class="vocab"><ol>
+      <li><span class="num">28</span><span class="ar">أيوه</span><span class="tr">aywa</span><span class="fr">oui</span></li>
+      <li><span class="num">29</span><span class="ar">لأ</span><span class="tr">la2</span><span class="fr">non</span></li>
+      <li><span class="num">30</span><span class="ar">ماشي</span><span class="tr">maashi</span><span class="fr">d'accord</span></li>
+      <li><span class="num">31</span><span class="ar">تمام</span><span class="tr">tamaam</span><span class="fr">parfait</span></li>
+      <li><span class="num">32</span><span class="ar">كويس</span><span class="tr">kwayyes · kwayyesa</span><span class="fr">bien, bon</span></li>
+      <li><span class="num">33</span><span class="ar">أوي</span><span class="tr">awi</span><span class="fr">très, toujours après le mot : ghaali awi</span></li>
+      <li><span class="num">34</span><span class="ar">حلو</span><span class="tr">7elw</span><span class="fr">beau, joli</span></li>
+    </ol></div>
+    <h3>Les questions</h3>    <p>Ce sont elles qui manquaient le plus : sans « feen », « emta » et « bekaam », on ne peut rien demander.</p>    <div class="vocab"><ol>
+      <li><span class="num">35</span><span class="ar">إيه؟</span><span class="tr">eh ?</span><span class="fr">quoi ?</span></li>
+      <li><span class="num">36</span><span class="ar">فين؟</span><span class="tr">feen ?</span><span class="fr">où ?</span></li>
+      <li><span class="num">37</span><span class="ar">إمتى؟</span><span class="tr">emta ?</span><span class="fr">quand ?</span></li>
+      <li><span class="num">38</span><span class="ar">ليه؟</span><span class="tr">leh ?</span><span class="fr">pourquoi ?</span></li>
+      <li><span class="num">39</span><span class="ar">إزاي؟</span><span class="tr">ezzaay ?</span><span class="fr">comment ?</span></li>
+      <li><span class="num">40</span><span class="ar">مين؟</span><span class="tr">meen ?</span><span class="fr">qui ?</span></li>
+      <li><span class="num">41</span><span class="ar">ده إيه؟</span><span class="tr">da eh ?</span><span class="fr">c'est quoi ?</span></li>
+      <li><span class="num">42</span><span class="ar">فين الحمام؟</span><span class="tr">feen el-7ammaam ?</span><span class="fr">où sont les toilettes ?</span></li>
+      <li><span class="num">43</span><span class="ar">الساعة كام؟</span><span class="tr">es-saa3a kaam ?</span><span class="fr">quelle heure est-il ?</span></li>
+      <li><span class="num">44</span><span class="ar">بتتكلم إنجليزي؟</span><span class="tr">betetkallem engleezi ?</span><span class="fr">vous parlez anglais ?</span></li>
+    </ol></div>
+    <h3>Au marché et avec l'argent</h3>    <div class="vocab"><ol>
+      <li><span class="num">45</span><span class="ar">سوق</span><span class="tr">soo2</span><span class="fr">marché</span></li>
+      <li><span class="num">46</span><span class="ar">تذكرة</span><span class="tr">tazkara</span><span class="fr">un billet</span></li>
+      <li><span class="num">47</span><span class="ar">عايز</span><span class="tr">3aayez (h.) · 3ayza (f.)</span><span class="fr">je voudrais</span></li>
+      <li><span class="num">48</span><span class="ar">بكام ده؟</span><span class="tr">bekaam da ?</span><span class="fr">ça coûte combien ?</span></li>
+      <li><span class="num">49</span><span class="ar">غالي أوي</span><span class="tr">ghaali awi</span><span class="fr">c'est très cher</span></li>
+      <li><span class="num">50</span><span class="ar">فيه حاجة أرخص؟</span><span class="tr">fee 7aaga arkhas ?</span><span class="fr">vous avez moins cher ?</span></li>
+      <li><span class="num">51</span><span class="ar">كيلو</span><span class="tr">keelo</span><span class="fr">un kilo</span></li>
+      <li><span class="num">52</span><span class="ar">الحساب</span><span class="tr">el-7esaab</span><span class="fr">l'addition</span></li>
+      <li><span class="num">53</span><span class="ar">فلوس</span><span class="tr">feloos</span><span class="fr">argent</span></li>
+      <li><span class="num">54</span><span class="ar">شاي</span><span class="tr">shaay</span><span class="fr">thé</span></li>
+      <li><span class="num">55</span><span class="ar">مية</span><span class="tr">mayya</span><span class="fr">eau</span></li>
+    </ol></div>
+    <h3>Les chiffres</h3>    <p>Indispensables pour marchander. Attention : مية se dit « mayya » pour l'eau et « meyya » pour cent, à la voyelle près.</p>    <div class="vocab"><ol>
+      <li><span class="num">56</span><span class="ar">واحد</span><span class="tr">waa7ed</span><span class="fr">1</span></li>
+      <li><span class="num">57</span><span class="ar">اتنين</span><span class="tr">etneen</span><span class="fr">2</span></li>
+      <li><span class="num">58</span><span class="ar">تلاتة</span><span class="tr">talaata</span><span class="fr">3</span></li>
+      <li><span class="num">59</span><span class="ar">أربعة</span><span class="tr">arba3a</span><span class="fr">4</span></li>
+      <li><span class="num">60</span><span class="ar">خمسة</span><span class="tr">khamsa</span><span class="fr">5</span></li>
+      <li><span class="num">61</span><span class="ar">ستة</span><span class="tr">setta</span><span class="fr">6</span></li>
+      <li><span class="num">62</span><span class="ar">سبعة</span><span class="tr">sab3a</span><span class="fr">7</span></li>
+      <li><span class="num">63</span><span class="ar">تمانية</span><span class="tr">tamanya</span><span class="fr">8</span></li>
+      <li><span class="num">64</span><span class="ar">تسعة</span><span class="tr">tes3a</span><span class="fr">9</span></li>
+      <li><span class="num">65</span><span class="ar">عشرة</span><span class="tr">3ashara</span><span class="fr">10</span></li>
+      <li><span class="num">66</span><span class="ar">مية</span><span class="tr">meyya</span><span class="fr">100</span></li>
+    </ol></div>
+    <h3>Se faire comprendre</h3>    <div class="vocab"><ol>
+      <li><span class="num">67</span><span class="ar">مش فاهمة</span><span class="tr">mesh fahma (f.) · mesh faahem (h.)</span><span class="fr">je ne comprends pas</span></li>
+      <li><span class="num">68</span><span class="ar">مش عارفة</span><span class="tr">mesh 3arfa (f.) · mesh 3aaref (h.)</span><span class="fr">je ne sais pas</span></li>
+      <li><span class="num">69</span><span class="ar">تاني</span><span class="tr">taani</span><span class="fr">encore une fois, répétez</span></li>
+      <li><span class="num">70</span><span class="ar">بالراحة</span><span class="tr">ber-raa7a</span><span class="fr">doucement</span></li>
+      <li><span class="num">71</span><span class="ar">استنى</span><span class="tr">estanna</span><span class="fr">attends</span></li>
+      <li><span class="num">72</span><span class="ar">تعالى</span><span class="tr">ta3aala</span><span class="fr">viens</span></li>
+      <li><span class="num">73</span><span class="ar">يلا بينا</span><span class="tr">yalla beena</span><span class="fr">allons-y</span></li>
+    </ol></div>
+    <h3>Couper court</h3>    <p>À garder pour les rabatteurs de Gizeh et les ruelles du bazar. Un seul mot clair suffit, la grammaire n'a aucune importance dans ce cas.</p>    <div class="vocab"><ol>
+      <li><span class="num">74</span><span class="ar">لأ شكراً</span><span class="tr">la2 shokran</span><span class="fr">non merci. La phrase la plus utile du séjour</span></li>
+      <li><span class="num">75</span><span class="ar">خلاص</span><span class="tr">khalaas</span><span class="fr">ça suffit, c'est réglé</span></li>
+      <li><span class="num">76</span><span class="ar">بس</span><span class="tr">bass</span><span class="fr">stop. Ou « seulement » selon le ton</span></li>
+      <li><span class="num">77</span><span class="ar">سيبني في حالي</span><span class="tr">sebni f 7aali</span><span class="fr">laissez-moi tranquille</span></li>
+      <li><span class="num">78</span><span class="ar">ما تلمسنيش</span><span class="tr">ma telmesneesh</span><span class="fr">ne me touchez pas</span></li>
+    </ol></div>
+    <h3>Les mots de tous les jours</h3>    <div class="vocab"><ol>
+      <li><span class="num">79</span><span class="ar">دلوقتي</span><span class="tr">delwa2ti</span><span class="fr">maintenant</span></li>
+      <li><span class="num">80</span><span class="ar">النهارده</span><span class="tr">ennaharda</span><span class="fr">aujourd'hui</span></li>
+      <li><span class="num">81</span><span class="ar">بكرة</span><span class="tr">bokra</span><span class="fr">demain</span></li>
+      <li><span class="num">82</span><span class="ar">امبارح</span><span class="tr">embaare7</span><span class="fr">hier</span></li>
+      <li><span class="num">83</span><span class="ar">بعدين</span><span class="tr">ba3deen</span><span class="fr">après</span></li>
+      <li><span class="num">84</span><span class="ar">كتير</span><span class="tr">keteer</span><span class="fr">beaucoup</span></li>
+      <li><span class="num">85</span><span class="ar">شوية</span><span class="tr">shwayya</span><span class="fr">un peu</span></li>
+      <li><span class="num">86</span><span class="ar">هنا</span><span class="tr">hena</span><span class="fr">ici</span></li>
+      <li><span class="num">87</span><span class="ar">هناك</span><span class="tr">henaak</span><span class="fr">là-bas</span></li>
+      <li><span class="num">88</span><span class="ar">حر</span><span class="tr">7arr</span><span class="fr">il fait chaud</span></li>
+      <li><span class="num">89</span><span class="ar">بيت</span><span class="tr">beet</span><span class="fr">maison</span></li>
+      <li><span class="num">90</span><span class="ar">عربية</span><span class="tr">3arabeyya</span><span class="fr">voiture</span></li>
+      <li><span class="num">91</span><span class="ar">كل سنة وإنت طيب</span><span class="tr">koll sana w enta tayyeb</span><span class="fr">la formule de fête, Noël compris. On répond en la renvoyant</span></li>
+    </ol></div>
+    <p class="vocab-note">Quelques phrases à monter avec tout ça : « sabaa7 el-kheer, tazkara law sama7t » au guichet, « bekaam da ? ghaali awi, fee 7aaga arkhas ? » au marché, « el-7esaab law sama7t » au café.</p>
+  </section>
+
+  <!-- MUSIQUE -->
+  <section id="musique" class="view" hidden>
+    <h2>Toute la musique du séjour</h2>
+    <p class="lead">Tout est rassemblé ici, pour ne rien perdre : vos six liens, un par journée, et les trente artistes que je vous ai proposés. Les mêmes blocs figurent dans chaque page de journée, mais cette page-ci les garde ensemble.</p>
+
+    <div class="goal">
+      <p><b>Pourquoi pas de lecteur intégré.</b> Le cadre dans lequel tourne cette page bloque les lecteurs YouTube et Spotify, et aucune option ne permet de les autoriser. Les liens s'ouvrent donc dans l'application ou l'onglet correspondant. Sur téléphone, l'application s'ouvre et le geste de retour vous ramène ici.</p>
+      <p>J'ai retiré de vos liens les paramètres de partage qu'ils contenaient, puisque la page est publique.</p>
+      <p>Le parcours de la semaine va du plus classique, vendredi, au plus actuel, mercredi.</p>
+    </div>
+
+    <h3>Jour 2, vendredi · Gizeh</h3>
+    <p>Les monuments de la chanson arabe.</p>
+    <a class="pick" href="https://www.youtube.com/playlist?list=PL37ZslHoZNs6ZDff_Lf0mscEVYd2j6UBC"><span class="k">La sélection du jour · YouTube, 91 titres</span><span class="t">Egyptian Classics</span><span class="d">La playlist de Samuel Vale. Quatre-vingt-onze vidéos de classiques égyptiens : de quoi tenir toute la matinée à Gizeh.</span></a>
+    <div class="links"><ol>
+      <li><a href="https://open.spotify.com/search/Oum%20Kalthoum">Oum Kalthoum</a><span class="src">Spotify, recherche</span><span class="why">L'Astre de l'Orient. Commencez par « Enta Omri ».</span></li>
+      <li><a href="https://open.spotify.com/search/Mohammed%20Abdel%20Wahab">Mohammed Abdel Wahab</a><span class="src">Spotify, recherche</span><span class="why">Celui qui a fait entrer l'orchestre occidental dans la musique arabe.</span></li>
+      <li><a href="https://open.spotify.com/search/Abdel%20Halim%20Hafez">Abdel Halim Hafez</a><span class="src">Spotify, recherche</span><span class="why">Le « rossignol brun », la voix romantique des années 50 et 60.</span></li>
+      <li><a href="https://open.spotify.com/search/Amr%20Diab">Amr Diab</a><span class="src">Spotify, recherche</span><span class="why">Le pont vers aujourd'hui, en tête de la pop égyptienne depuis quarante ans.</span></li>
+      <li><a href="https://open.spotify.com/search/Egyptian%20classical%20tarab">Tarab égyptien</a><span class="src">Spotify, recherche</span><span class="why">Le genre lui-même, pour se laisser porter.</span></li>
+    </ol></div>
+
+    <h3>Jour 3, samedi · le bazar</h3>
+    <p>La musique des rues, shaabi et mahraganat.</p>
+    <a class="pick" href="https://youtu.be/9d4h6U9-RnQ"><span class="k">La sélection du jour · YouTube, 6,7 millions de vues</span><span class="t">Lege-Cy, Arafa</span><span class="d">Du rap égyptien, par l'une des figures de proue de la scène actuelle avec Wegz et Marwan Pablo. C'est exactement la musique qui sort des boutiques et des voitures : elle a plus sa place au bazar que partout ailleurs.</span></a>
+    <div class="links"><ol>
+      <li><a href="https://open.spotify.com/search/Ahmed%20Adaweya">Ahmed Adaweya</a><span class="src">Spotify, recherche</span><span class="why">La voix du shaabi des années 70.</span></li>
+      <li><a href="https://open.spotify.com/search/mahraganat">Mahraganat</a><span class="src">Spotify, recherche</span><span class="why">Le genre que le syndicat des musiciens a interdit en concert en 2020.</span></li>
+      <li><a href="https://open.spotify.com/search/Eslam%20Kabonga">Eslam Kabonga</a><span class="src">Spotify, recherche</span><span class="why">Sa chanson a été la plus écoutée d'Égypte sur Spotify.</span></li>
+      <li><a href="https://open.spotify.com/search/Islam%20Chipsy">Islam Chipsy</a><span class="src">Spotify, recherche</span><span class="why">Clavier saturé et percussions, l'electro chaabi brut.</span></li>
+      <li><a href="https://open.spotify.com/search/Wegz">Wegz</a><span class="src">Spotify, recherche</span><span class="why">Du rap de rue à la pop mondiale, le plus écouté du pays trois années de suite.</span></li>
+    </ol></div>
+
+    <h3>Jour 4, dimanche · le musée</h3>
+    <p>L'âge d'or orchestral, et sa relecture actuelle.</p>
+    <a class="pick" href="https://youtu.be/0PmysOHRFVM"><span class="k">La sélection du jour · YouTube, 2021</span><span class="t">Dina El Wedidi et DJ Totti, Elkoun</span><span class="d">« L'univers ». Elle chante, compose et écrit, lui produit : exactement le patrimoine relu par la génération actuelle, comme le musée.</span></a>
+    <div class="links"><ol>
+      <li><a href="https://open.spotify.com/search/Farid%20al-Atrash">Farid al-Atrash</a><span class="src">Spotify, recherche</span><span class="why">Le son des studios du Caire des années 40 et 50.</span></li>
+      <li><a href="https://open.spotify.com/search/Asmahan">Asmahan</a><span class="src">Spotify, recherche</span><span class="why">Sa voix et sa vie romanesque ont marqué la même époque.</span></li>
+      <li><a href="https://open.spotify.com/search/Cairokee">Cairokee</a><span class="src">Spotify, recherche</span><span class="why">Le groupe de rock le plus suivi d'Égypte.</span></li>
+      <li><a href="https://open.spotify.com/search/Dina%20El%20Wedidi">Dina El Wedidi</a><span class="src">Spotify, recherche</span><span class="why">Le répertoire traditionnel en arrangements contemporains.</span></li>
+      <li><a href="https://open.spotify.com/search/Maryam%20Saleh">Maryam Saleh</a><span class="src">Spotify, recherche</span><span class="why">Une autre voix qui relit l'héritage sans le figer.</span></li>
+    </ol></div>
+
+    <h3>Jour 5, lundi · Vieux Caire et momies</h3>
+    <p>Les chants coptes, dernier lien vivant avec l'Égypte d'avant l'islam.</p>
+    <a class="pick" href="https://youtu.be/oi42KjyOf4s"><span class="k">La sélection du jour · YouTube, album Zero</span><span class="t">Alewya, Cairo FM</span><span class="d">Aucun de vos six liens n'est du chant copte, donc cette journée reçoit le morceau le plus atmosphérique du lot, à écouter sur le trajet plutôt que dans les églises. Sorti il y a quelques semaines, déjà plus de 500 000 vues.</span></a>
+    <div class="links"><ol>
+      <li><a href="https://open.spotify.com/search/David%20Ensemble">David Ensemble</a><span class="src">Spotify, recherche</span><span class="why">Fondé en 1975, dirigé par George Kyrillos.</span></li>
+      <li><a href="https://open.spotify.com/search/Ibrahim%20Ayad">Ibrahim Ayad</a><span class="src">Spotify, recherche</span><span class="why">Premier diacre de la cathédrale du Caire.</span></li>
+      <li><a href="https://open.spotify.com/search/Coptic%20hymns">Hymnes coptes</a><span class="src">Spotify, recherche</span><span class="why">Le répertoire en général.</span></li>
+      <li><a href="https://open.spotify.com/search/Coptic%20Orthodox%20liturgy">Liturgie copte orthodoxe</a><span class="src">Spotify, recherche</span><span class="why">Les enregistrements complets, pour une écoute longue.</span></li>
+      <li><a href="https://open.spotify.com/search/Ragheb%20Moftah">Ragheb Moftah</a><span class="src">Spotify, recherche</span><span class="why">Le collectionneur qui a sauvé ce répertoire.</span></li>
+    </ol></div>
+
+    <h3>Jour 6, mardi · Caire islamique</h3>
+    <p>Le chant soufi, l'inshad.</p>
+    <a class="pick" href="https://youtu.be/lJdhAGlQWjM"><span class="k">La sélection du jour · YouTube, 2021</span><span class="t">YUNIS, Hajar El-Sha'yan</span><span class="d">De l'album Mulid El-Magnuon, qui explore les moulids soufis et la musique de mariage populaire. Le jour des mosquées, c'est le choix parfait.</span></a>
+    <div class="links"><ol>
+      <li><a href="https://open.spotify.com/search/Yasin%20al-Tuhami">Cheikh Yasin al-Tuhami</a><span class="src">Spotify, recherche</span><span class="why">Le munshid soufi égyptien le plus connu.</span></li>
+      <li><a href="https://open.spotify.com/search/Sayed%20El%20Naqshabandi">Cheikh Sayed El Naqshabandi</a><span class="src">Spotify, recherche</span><span class="why">Ses qasidas religieuses font partie du paysage sonore.</span></li>
+      <li><a href="https://open.spotify.com/search/Egyptian%20sufi%20inshad">Inshad soufi égyptien</a><span class="src">Spotify, recherche</span><span class="why">Le genre, pour découvrir sans choisir un nom.</span></li>
+      <li><a href="https://open.spotify.com/search/tanoura%20mawlawiya%20Egypt">Tanoura et mawlawiya</a><span class="src">Spotify, recherche</span><span class="why">La musique des danses tournantes.</span></li>
+      <li><a href="https://open.spotify.com/search/Massar%20Egbari">Massar Egbari</a><span class="src">Spotify, recherche</span><span class="why">Du rock égyptien venu d'Alexandrie, pour redescendre vers aujourd'hui.</span></li>
+    </ol></div>
+
+    <h3>Jour 7, mercredi · le Nil et le départ</h3>
+    <p>La Nubie, puis la jeunesse du Caire.</p>
+    <a class="pick" href="https://open.spotify.com/playlist/37i9dQZEVXbLn7RQmT5Xv2"><span class="k">La sélection du jour · Spotify, mis à jour chaque jour</span><span class="t">Top 50, Égypte</span><span class="d">« Votre mise à jour quotidienne des titres les plus écoutés en Égypte. » La fin du parcours : ce que le pays écoute aujourd'hui.</span></a>
+    <div class="links"><ol>
+      <li><a href="https://open.spotify.com/search/Mohamed%20Mounir">Mohamed Mounir</a><span class="src">Spotify, recherche</span><span class="why">Nubien et cairote, surnommé El King.</span></li>
+      <li><a href="https://open.spotify.com/search/Ali%20Hassan%20Kuban">Ali Hassan Kuban</a><span class="src">Spotify, recherche</span><span class="why">Le Nubien qui a électrifié les musiques de mariage.</span></li>
+      <li><a href="https://open.spotify.com/search/Hamza%20El%20Din">Hamza El Din</a><span class="src">Spotify, recherche</span><span class="why">Oud et voix nubienne, le plus contemplatif de la liste.</span></li>
+      <li><a href="https://open.spotify.com/search/Marwan%20Pablo">Marwan Pablo</a><span class="src">Spotify, recherche</span><span class="why">Avec Wegz, Lege-Cy et Tul8te, une figure de proue de la scène actuelle.</span></li>
+      <li><a href="https://open.spotify.com/search/Dareen%20rapper%20Egypt">Dareen</a><span class="src">Spotify, recherche</span><span class="why">Une des rappeuses qui se font une place dans une scène très masculine.</span></li>
+    </ol></div>
+
+  </section>
+
+  <footer>
+    <p>Adresses, notes, avis et horaires viennent de fiches Google Maps : à confirmer avant chaque visite. Les boutiques du bazar n'ouvrent pas avant 11 h, et la balade sur le Nil n'a pas d'horaires publiés.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var views = ['vue', 'jour-2', 'jour-3', 'jour-4', 'jour-5', 'jour-6', 'jour-7', 'mots', 'musique'];
+
+  function show(name) {
+    if (views.indexOf(name) === -1) name = 'vue';
+    views.forEach(function (v) {
+      var el = document.getElementById(v);
+      if (el) el.hidden = v !== name;
+    });
+    document.querySelectorAll('nav.tabs a').forEach(function (a) {
+      if (a.getAttribute('data-link') === name) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function fromHash() {
+    show((location.hash || '#vue').slice(1));
+  }
+
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // Prononciation : lecture vocale des mots arabes
+  var hasTTS = 'speechSynthesis' in window;
+  var arVoice = null;
+
+  function updateNote() {
+    var note = document.getElementById('audio-note');
+    if (!note) return;
+    if (!hasTTS) {
+      note.textContent = "Ce navigateur ne propose pas de lecture vocale : les boutons d'écoute n'apparaissent pas.";
+    } else if (!arVoice) {
+      note.textContent = "Aucune voix arabe n'est installée sur cet appareil : la lecture sera très approximative. Sur iPhone, ajoutez une voix arabe dans Réglages, Accessibilité, Contenu énoncé, Voix. Sur Android, dans les paramètres de synthèse vocale.";
+    } else {
+      note.textContent = 'Voix utilisée sur cet appareil : ' + arVoice.name + '.';
+    }
+  }
+
+  function pickVoice() {
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (/^ar/i.test(vs[i].lang)) { arVoice = vs[i]; break; }
+      }
+    } catch (e) { arVoice = null; }
+    updateNote();
+  }
+
+  function speak(text, btn) {
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = arVoice ? arVoice.lang : 'ar-EG';
+      if (arVoice) u.voice = arVoice;
+      u.rate = 0.8;
+      u.onend = function () { btn.classList.remove('on'); };
+      u.onerror = function () { btn.classList.remove('on'); };
+      btn.classList.add('on');
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      btn.classList.remove('on');
+    }
+  }
+
+  if (hasTTS) {
+    pickVoice();
+    window.speechSynthesis.onvoiceschanged = pickVoice;
+    var icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+    document.querySelectorAll('.vocab li').forEach(function (li) {
+      var ar = li.querySelector('.ar');
+      if (!ar) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'say';
+      btn.innerHTML = icon;
+      btn.setAttribute('aria-label', 'Écouter la prononciation');
+      btn.title = 'Écouter';
+      btn.addEventListener('click', function () { speak(ar.textContent, btn); });
+      li.appendChild(btn);
+    });
+  } else {
+    updateNote();
+  }
+
+  document.querySelectorAll('.quiz .q').forEach(function (q) {
+    q.querySelectorAll('.opts button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var ok = btn.getAttribute('data-ok') === 'true';
+        q.querySelectorAll('.opts button').forEach(function (b) {
+          b.disabled = true;
+          if (b.getAttribute('data-ok') === 'true') b.classList.add('ok');
+        });
+        if (!ok) btn.classList.add('ko');
+        q.querySelector('.feedback').textContent = ok ? 'Bonne réponse !' : 'Pas tout à fait : la bonne réponse est en vert.';
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

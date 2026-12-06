@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>Vendredi 18 · Gizeh</name>
+<Placemark><name>Pyramides de Gizeh</name><description>Plateau et nécropole. Ouvre à 8 h.</description><Point><coordinates>31.1324955,29.9772962,0</coordinates></Point></Placemark>
+<Placemark><name>Grand Sphinx</name><description>Ouvre à 7 h. La vue classique est depuis l'esplanade est.</description><Point><coordinates>31.1375674,29.9752687,0</coordinates></Point></Placemark>
+<Placemark><name>139 Pyramids Lounge</name><description>Terrasse en toit, la mieux notée du secteur. Ouvre à 7 h. Note Google 4,8. 105 Nazlet Al Seman, Nazlet El-Semman, Al Haram, Giza Governorate 00202, Egypt</description><Point><coordinates>31.1440931,29.9769672,0</coordinates></Point></Placemark>
+<Placemark><name>Pyramids Cave Lounge</name><description>Falafels végétariens signalés dans les avis. Ouvre à 7 h 30. Note Google 4,7. X4GR+6MW, Nazlet El-Semman, Al Haram, Giza Governorate 3514504, Egypt</description><Point><coordinates>31.1418635,29.9757181,0</coordinates></Point></Placemark>
+<Placemark><name>Rokna cafe</name><description>Plus simple, pour un café avant d'entrer. Ouvre à 8 h. Note Google 4,7. Ragab Ln, Nazlet El-Semman, Al Haram, Giza Governorate 3514521, Egypt</description><Point><coordinates>31.1416513,29.9760669,0</coordinates></Point></Placemark>
+<Placemark><name>Sahara Lounge</name><description>En face de l'entrée du spectacle Son et Lumière. Note Google 4,7. ١٤ شارع أبو الهول السياحي، امام مدخل الصوت و الضوء فندق صحارة بيراميدز ان، Al Haram, Giza Governorate 12561, Egypt</description><Point><coordinates>31.1410285,29.9745142,0</coordinates></Point></Placemark>
+</Document></kml>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>Mardi 22 · Caire islamique</name>
+<Placemark><name>Mosquée Ibn Toulon</name><description>9 h à 16 h. Tenue couvrante, chaussures à retirer.</description><Point><coordinates>31.2500203,30.0291153,0</coordinates></Point></Placemark>
+<Placemark><name>Citadelle de Saladin</name><description>8 h à 17 h. Site en pente, voiturette possible.</description><Point><coordinates>31.2597144,30.0287457,0</coordinates></Point></Placemark>
+<Placemark><name>Parc Al-Azhar</name><description>9 h à 22 h. Le repli si les enfants saturent.</description><Point><coordinates>31.2655811,30.0414258,0</coordinates></Point></Placemark>
+<Placemark><name>El Gahsh</name><description>Petit-déjeuner égyptien traditionnel et végétarien. Ouvert 24 h, très bon marché. Note Google 3,9. ٤٤ شارع مارسينا السيده زينب، Abd El-Maguid El-Labban, Al Hanafi, El Sayeda Zeinab, Cairo Governorate 4263052, Egypt</description><Point><coordinates>31.2441674,30.0310048,0</coordinates></Point></Placemark>
+<Placemark><name>Tasha Restaurant</name><description>Très bien noté, mais n'ouvre qu'à midi : pour un déjeuner après la sortie. Note Google 4,7. 39 شارع محمد عز العرب ( المبتديان سابقا, محل رقم ٢, الإنشا والمنيرة، قسم السيدة زينب، محافظة القاهرة‬ 11617, Egypt</description><Point><coordinates>31.2360822,30.0350871,0</coordinates></Point></Placemark>
+<Placemark><name>Ibn Hamido Seafood</name><description>Poissons et fruits de mer, ouvre à 9 h. Note Google 4,4. ٢٠٠ Port Said, Al Hanafi, El Sayeda Zeinab, Cairo Governorate 4263144, Egypt</description><Point><coordinates>31.2468864,30.0350869,0</coordinates></Point></Placemark>
+</Document></kml>
