@@ -53,6 +53,12 @@ L'exemple est une page HTML unique, sans dépendance ni build. Le routage se fai
 
 **Les limites d'une API se vérifient avant de promettre.** L'URL d'intégration Google My Maps n'accepte aucun paramètre pour isoler un calque. Seuls le centre et le zoom fonctionnent. La vue est donc cadrée par journée, et la limite est documentée plutôt que contournée par une solution inventée.
 
+**La longueur se mesure, elle ne se discute pas.** Une première refonte avait été demandée sur une impression, « il faut trop scroller », et n'a presque rien changé parce qu'elle visait les mauvais écrans. En relevant la hauteur réelle de chaque page à 390 pixels de large, le coupable est apparu : une journée faisait sept écrans et demi, et la page de vocabulaire seize, alors que personne ne l'avait jamais regardée. Une journée en fait aujourd'hui moins de trois, le vocabulaire moins de trois également.
+
+**La hiérarchie vaut mieux que la coupe.** Le réflexe, face à une page trop longue, est de supprimer du contenu. Ici rien n'a été retiré : les neuf sections d'une journée sont passées derrière quatre onglets dont un seul s'affiche, et la liste des choses à voir est devenue une timeline horaire avec vignettes. Le contenu est intact, la page tient à l'écran, et on se projette mieux qu'avant.
+
+**Un agent sur une autre plateforme ne voit que son message.** La demande de portage renvoyait, pour une partie du contenu, à la maquette de référence par un lien. L'agent n'a pas pu l'ouvrir, et cette partie manque dans l'app, alors que tout le reste est passé. La règle était écrite dans le skill avant d'être enfreinte : elle y est désormais accompagnée du contre-exemple.
+
 **Le droit d'auteur fixe des bornes.** Pas de reproduction d'affiche de film ni de fiche pédagogique payante. Les sources servent à vérifier, leurs auteurs sont crédités avec un lien, et ce qui est publié est original.
 
 ## Réutiliser

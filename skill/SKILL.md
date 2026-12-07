@@ -75,6 +75,8 @@ Itérer dans l'artefact, parce que c'est immédiat et que rien n'est consommé. 
 
 **Le message doit se suffire à lui-même.** L'agent Lovable ne voit pas l'artefact. Tout le contenu voyage dans le message : textes complets, listes complètes, coordonnées, liens. Jamais de renvoi à « ce qui a été fait à côté ».
 
+**Vérifié à ses dépens.** Un message qui disait « reprends les étapes horodatées de la maquette de référence », avec le lien vers cette maquette, a produit une app sans ces étapes : l'agent n'avait pas pu ouvrir le lien, et rien dans le message ne les contenait. Tout le reste de la demande est passé. Avant d'envoyer, relire le message et chercher chaque phrase qui renvoie ailleurs : chacune est un trou dans le résultat, et c'est le seul défaut qu'on ne voit pas en relisant la demande, seulement en relisant la livraison.
+
 **Structurer le message** dans cet ordre : ce qu'il faut construire ou remplacer, **ce qu'il ne faut surtout pas toucher** nommément, le contenu lui-même, puis les contraintes de langue et de style. La liste de ce qu'on ne touche pas évite que l'agent reconstruise l'app entière.
 
 **Grouper les changements.** Chaque message consomme des crédits, donc une transmission complète vaut mieux que cinq retouches.
@@ -92,6 +94,10 @@ Itérer dans l'artefact, parce que c'est immédiat et que rien n'est consommé. 
 **Langue standard contre langue parlée.** Ne jamais livrer de l'arabe littéraire pour un séjour au Caire, ni du castillan de manuel pour Buenos Aires. Chercher explicitement les formes locales, proposer une relecture par des proches sur place, et adopter **une seule** notation de prononciation dans toute l'app. Deux systèmes concurrents coûtent plus cher qu'ils ne rapportent.
 
 **Une seule banque de vocabulaire.** Si plusieurs sources arrivent, fusionner et élaguer plutôt qu'empiler des onglets. Couper les noms décoratifs (statue, momie, palais) au profit des questions, des verbes et des formules de politesse, qui seront réellement prononcés.
+
+**Les artefacts bloquent aussi les images externes.** La politique de sécurité n'admet que les fichiers de l'artefact lui-même. Une photo appelée par son adresse chez un service d'images ne s'affiche pas, et la personne croit que son lien est mauvais. Redimensionner les images et les publier comme fichiers de l'artefact. Prévoir systématiquement un repli (`onerror`) vers un aplat coloré, pour qu'une image absente ne laisse jamais une icône cassée.
+
+**Les photos, c'est la personne qui les trouve le plus vite.** Les chercher soi-même une par une est lent et donne un résultat moyen. Demander des liens, puis vérifier trois choses : que chacun pointe vers une photo et non vers une page de résultats de recherche, que le sujet est bien celui annoncé (un texte alternatif générique ne prouve rien), et que la licence autorise l'usage. Créditer les auteurs.
 
 **Les artefacts bloquent les iframes de sites tiers.** Pas de lecteur YouTube ou Spotify intégré, pas de carte intégrée. C'est précisément ce que le passage à Lovable débloque : l'annoncer au moment du questionnaire plutôt que de livrer des cadres vides.
 
@@ -112,5 +118,19 @@ Sur Android, une carte My Maps apparaît dans l'application Google Maps sous Enr
 ## 8. La livraison
 
 Une page HTML autonome avec une navigation par onglets fonctionne bien : vue d'ensemble, une page par journée, puis les onglets transverses. Router sur le hash pour que chaque onglet ait son adresse, ce qui permet des raccourcis vers l'écran d'accueil du téléphone.
+
+**Une page de journée tient en trois blocs, et rien d'autre n'est visible au chargement.**
+
+1. Un bandeau photo du lieu, titre en surimpression sur un voile sombre monté du bas. Le voile n'est pas décoratif : sans lui, le titre disparaît sur une photo claire.
+2. Une timeline horaire. Une colonne d'heures à gauche, un filet vertical avec une pastille par étape, le titre et une ligne de description au centre, une vignette à droite. C'est ce qui transforme une liste de choses à voir en déroulé de matinée, et c'est ce qui permet de se projeter.
+3. Une rangée d'onglets, **un seul panneau affiché à la fois**. Contexte, adresses, liens, vocabulaire et quiz vivent derrière.
+
+Sans le troisième point, une journée bien documentée empile neuf sections et dépasse sept écrans de téléphone. Avec, elle en fait moins de trois.
+
+**Mesurer la longueur, ne pas en débattre.** Avant et après toute retouche de mise en page, relever `document.documentElement.scrollHeight` à 390 pixels de large, page par page. Un chiffre tranche une discussion sur « ça scrolle trop » que les impressions ne trancheront pas, et il révèle les pages qu'on avait oubliées. Sur l'exemple de ce dépôt : une journée est passée de 6 440 à 2 380 pixels, l'accueil de 3 682 à 1 959, et la page de vocabulaire, que personne n'avait regardée, de 14 091 à 2 244.
+
+**Replier tout ce qui est long.** Une banque de 91 mots en dix groupes est illisible déroulée. Chaque groupe devient un bloc repliable fermé, avec le nombre d'entrées affiché à droite du titre, de sorte que la page se parcourt des yeux avant de se lire. Même traitement pour une page de sélections musicales.
+
+**Tronquer les textes longs** à une dizaine de lignes avec un fondu et un bouton pour dérouler, plutôt que de les raccourcir à la rédaction. Le contexte reste complet pour qui le veut, sans peser pour les autres.
 
 Finir en disant ce qui reste à faire côté de la personne : publier l'app Lovable, partager la carte, vérifier un horaire.
